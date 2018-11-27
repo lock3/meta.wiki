@@ -1,5 +1,13 @@
 # Branch
 
+## feature/ans/constexpr-for
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | defe1e27b11c35b7df49e31e0b4286d4097c6132 |
+
+Last Updated: 11/27/2018
+
 ## reflect-2-with-for-loops
 
 | LLVM Product | Commit                                   |
