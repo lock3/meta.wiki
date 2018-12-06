@@ -1,45 +1,46 @@
 # Branch
 
-## feature/ans/constexpr-for
-
-| LLVM Product | Commit                                   |
-| ------------ | ---------------------------------------- |
-| llvm core    | defe1e27b11c35b7df49e31e0b4286d4097c6132 |
-
-Last Updated: 11/27/2018
-
-## reflect-2-with-for-loops
+## feature/reflect
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
 | llvm core    | 7175874d889263bcf034ea35884eed73c51b003e |
 | clang        | 58546904c7d30c2140a5ffb212fbbff878bc32b4 |
 
-Last Updated: 11/17/2018
+Last Updated: 11/30/2018
 
-## wcc/feature/metaprogramming
-
-| LLVM Product | Commit                                   |
-| ------------ | ---------------------------------------- |
-| llvm core    | 7175874d889263bcf034ea35884eed73c51b003e |
-| clang        | 58546904c7d30c2140a5ffb212fbbff878bc32b4 |
-
-Last Updated: 11/19/2018
-
-## wcc/feature/lib
+## feature/metaprogramming
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
 | llvm core    | 7175874d889263bcf034ea35884eed73c51b003e |
 | clang        | 58546904c7d30c2140a5ffb212fbbff878bc32b4 |
 
-Last Updated: 11/27/2018
+Last Updated: 11/30/2018
 
-## wcc/feature/template-arg-support
+## wcc/hotfix/constexpr-expansion-stmt
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
 | llvm core    | 7175874d889263bcf034ea35884eed73c51b003e |
 | clang        | 58546904c7d30c2140a5ffb212fbbff878bc32b4 |
 
-Last Updated: 11/27/2018
+Last Updated: 12/06/2018
+
+## wcc/feature/metaprogramming-cleanup 
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | 7175874d889263bcf034ea35884eed73c51b003e |
+| clang        | 58546904c7d30c2140a5ffb212fbbff878bc32b4 |
+
+Last Updated: 12/05/2018
+
+## wcc/feature/namespace-reflection-improvements 
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | 7175874d889263bcf034ea35884eed73c51b003e |
+| clang        | 58546904c7d30c2140a5ffb212fbbff878bc32b4 |
+
+Last Updated: 12/03/2018
