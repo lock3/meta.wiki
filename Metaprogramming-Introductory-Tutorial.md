@@ -1,1 +1,421 @@
-WIP
+## Preface
+
+This tutorial assumes experience with C++, some familiarity with
+the general concept of static reflection, and the presence of a
+compiler built from the
+[feature/metaprogramming](https://gitlab.com/lock3/clang/tree/feature/metaprogramming)
+branch.
+
+## Background
+
+We provide two header libraries for working with metaprograms:
+- [expiremental/meta](https://gitlab.com/lock3/clang/blob/feature/metaprogramming/tools/libcppx/include/experimental/meta)
+- [experimental/compiler](https://gitlab.com/lock3/clang/blob/feature/metaprogramming/tools/libcppx/include/experimental/compiler)
+
+These libraries provide a number of functions to allow you to work with
+compile time reflections, and to assist you in building metaprograms.
+
+These functions are implemented via compiler instrinsics. Namely, `__reflect`
+and `__reflect_mod`. There are currently virtually no safeguards around these
+intrinsics, meaning you can and should expect to break things
+if you use them directly.
+
+The following two sections are intended for those with advanced use cases,
+and those who need to work with reflections at a very low level, and cannot
+accomplish their task using the functions we provide in our libraries.
+
+As our implementation matures, and the libraries along with it,
+this should become rare, unless the use case is writing a library
+of your own based on these implementation details.
+
+### reflect
+
+`__reflect` is used for queries that obtain data from a reflection, and
+will never modify a reflection.
+
+Instrincs do not have to follow the rules of normal C++ functions,
+and `__reflect` does not. `__reflect` is "overloaded" based on its
+first argument -- the query -- with different return types.
+
+As an example:
+```
+__reflect(query_is_class, refl); // returns `bool`
+__reflect(query_get_type, refl); // returns `meta::info`
+```
+
+At the time of writing, all queries applicable to `__reflect`
+imply one additional argument, of `meta::info` type. This
+could change at some point in the future, resulting a `__reflect`
+call that looks something like the following:
+```
+__reflect(query_is_foo, refl, ignore_bar);
+```
+
+### reflect_mod
+
+`__reflect_mod` is used for queries that modify a reflection in some way,
+and unlike `__reflect` has one return type `void`.
+
+At the time of writing, all queries applicable to `__reflect_mod` imply
+two additional arguments, one of `meta::info` type, and one which is
+dependent on the query provided.
+
+As an example:
+```
+__reflect_mod(query_set_access, refl, (unsigned) 0); // takes a `meta::info`, and an `unsigned int` corresponding to an enumerator
+__reflect_mod(query_set_add_constexpr, refl, true);  // takes a `meta::info`, and a `bool` flag
+```
+
+Similar to `__reflect` this may be expanded in the future,
+adding many additional arguments:
+```
+__reflect_mod(query_set_foo, refl, bar_1, bar_2, ..., bar_n);
+```
+
+## Constexpr Strings
+
+Sadly, there is not yet a constexpr string implementation, this is being worked
+on by another group. As an interm solution, we provide the
+`__concatenate` instrinsic which concatenates any number of string literals,
+and integers to be joined inside of a constexpr evaluation context.
+
+For instance:
+```
+consteval const char* build_a_new_string() {
+  const char* a = "foo";
+  const char* b = "_";
+  int c = 1;
+
+  return __concatenate(a, b, c);
+}
+```
+
+It's important to note this only works in constexpr evaluation, and there is no
+code gen support for this. So, things like the following are invalid:
+```
+const char* build_a_new_string() {
+  const char* a = "foo";
+  const char* b = "_";
+  int c = 1;
+
+  return __concatenate(a, b, c);
+}
+```
+
+## Fragments
+
+Fragments can be thought of as "template code" in that, they are code which
+is intended not for execution, but for injection.
+
+All fragments support implicit capture of variables in their enclosing context.
+Allowing a degree of customization to a fragment. All fragments can similarly
+take any number of elements that would be found in their context traditional.
+For instance, anything valid inside of a namespace, is valid inside of a
+namespace fragment.
+
+Currently we have support for most forms of namespace, and class fragments.
+
+### Namespace Fragment
+
+A namespace fragment can be declared as follows, with or without a name:
+```
+__fragment namespace {
+};
+
+__fragment namespace A {
+};
+```
+
+### Class Fragment
+
+A class fragment can be declared as follows, with or without a name:
+```
+__fragment class {
+};
+
+__fragment class A {
+};
+```
+
+## Injection
+
+At the core of C++ metaprogramming, you're simply generating new code. A C++
+metaprogram cannot modify an existing declaration. That's to say, if you
+declare a global variable:
+```
+int foo = 0;
+```
+
+There is no way for a metaprogram to change `foo`. _However_, a metaprogram
+can reflect upon `foo`, and apply a modifier to it, allowing you to generate,
+new code _based off of_ `foo`.
+
+There are two ways to inject code. A metaprogram declaration paired with an
+injection statement, and an injection declaration.
+
+### Metaprogram Declaration & Injection Statements
+
+A metaprogram declaration, looks like the following:
+```
+consteval {
+  ...
+}
+```
+
+An metaprogram declaration, contains any number of statements, and can be
+thought of as a special consteval function which does not take arguments
+and which is automatically executed.
+
+To inject code using a metaprogram declaration, you must use an
+injection statement. An injection statement can accept either a
+reflection, or a fragment.
+
+As an example of what this might look like:
+```
+consteval {
+  meta::info foo_reflection = reflexpr(foo);
+  -> foo_reflection;
+}
+```
+
+### Injection Declaration
+
+An injection declaration, looks like the following:
+```
+consteval -> ...;
+```
+
+An injection declaration can be thought of as a shorthand for
+a metaprogram declaration paired with an injection statement.
+
+For instance, we could rewrite the Metaprogram Declaration
+concisely as:
+```
+consteval -> reflexpr(foo);
+```
+
+## Declaration Cloning
+
+### Unmodified Declaration Cloning
+
+Cloning a declaration without modification is perhaps the simplest of
+all possible metaprograms. Take the following source code:
+```
+namespace a {
+  int foo() { return 0; }
+}
+```
+
+Now let's say we want an exact copy of function foo inside of namespace `b`.
+So the equivalent code that we want to write a metaprogram for would be:
+```
+namespace a {
+  int foo() { return 0; }
+}
+
+namespace b {
+  int foo() { return 0; }
+}
+```
+
+Our metaprogram using the simplest option -- the injection declaration -- would
+look as follows:
+```
+namespace a {
+  int foo() { return 0; }
+}
+
+namespace b {
+  consteval -> reflexpr(a::foo);
+}
+```
+
+### Modified Declaration Cloning
+
+Building on the previous example, and adding a level of complexity. Let's
+say we wanted to instead inject a `constexpr` version of `foo`.
+To do this easily, we'll use the `experimental/meta` library.
+
+So plainly stated, what we intend to do is generate code equivalent to
+the following:
+```
+namespace a {
+  int foo() { return 0; }
+}
+
+namespace b {
+  constexpr int foo() { return 0; }
+}
+```
+
+Since we need to make modifications to our reflection, the injection declaration
+is poorly suited. Instead, we'll use a metaprogram declaration, and an injection
+statement.
+
+```
+namespace a {
+  int foo() { return 0; }
+}
+
+namespace b {
+  consteval {
+    meta::info foo_reflection = reflexpr(a::foo);
+    meta::make_constexpr(foo_reflection);
+    -> foo_reflection;
+  }
+}
+```
+
+While it may seem obvious, it's important to note, multiple modifications can
+be applied to the same reflection. For instance, let's say namespace b follows
+a convention where all constexpr functions have a `constexpr_` prefix.
+
+We want code equivalent to the following:
+```
+namespace a {
+  int foo() { return 0; }
+}
+
+namespace b {
+  constexpr int constexpr_foo() { return 0; }
+}
+```
+
+We can easily achieve this by using a combination of the concatenate intrinsic
+and a few `experimental/meta` functions.
+
+```
+namespace a {
+  int foo() { return 0; }
+}
+
+namespace b {
+  consteval {
+    meta::info foo_reflection = reflexpr(a::foo);
+    meta::make_constexpr(foo_reflection);
+
+    const char* existing_name = meta::get_name(foo_reflection);
+    meta::set_new_name(foo_reflection, __concatenate("constexpr_", existing_name));
+
+    -> foo_reflection;
+  }
+}
+```
+
+### Modified Declaration Cloning with Iteration
+
+Making a copy of single declaration with a few modifications is neat, and
+allows our code base to be more DRY. However, maybe there are many functions
+inside of `namespace a` that we want to make constexpr, and rename.
+
+So we want to take a namespace that looks like the following:
+```
+namespace a {
+  int pi = 3.14;
+
+  int foo_1() { return 1; }
+  int foo_2() { return 2; }
+  ...
+  int foo_n() { return n; }
+}
+```
+
+Then generate `namespace b`, where all the functions inside of `namespace a`
+are cloned, and made constexpr, but _only_ the functions.
+
+So we want code equivalent to the following:
+```
+namespace a {
+  int pi = 3.14;
+
+  int foo_1() { return 1; }
+  int foo_2() { return 2; }
+  ...
+  int foo_n() { return n; }
+}
+
+namespace b {
+  constexpr int constexpr_foo_1() { return 1; }
+  constexpr int constexpr_foo_2() { return 2; }
+  ...
+  constexpr int constexpr_foo_n() { return n; }
+}
+```
+
+We can achieve that as follows:
+```
+namespace a {
+  int pi = 3.14;
+
+  int foo_1() { return 1; }
+  int foo_2() { return 2; }
+  ...
+  int foo_n() { return n; }
+}
+
+namespace b {
+  consteval {
+    meta::range namespace_a_range(reflexpr(a));
+    for (meta::info element : namespace_a_range) {
+      if (!meta::is_function(element))
+        continue;
+
+      meta::make_constexpr(element);
+
+      const char* existing_name = meta::get_name(element);
+      meta::set_new_name(element, __concatenate("constexpr_", existing_name));
+
+      -> element;
+    }
+  }
+}
+```
+
+## Fragment Injection
+
+### Basic Fragment Injection
+
+Fragment injection is very similar to declaration cloning. However,
+there are a few key differences. Namely, fragments do not support modifiers,
+and fragments inject their enclosed contents. That is to say that, for instance,
+when you inject a class fragment, you are not injecting a class, but, you are
+instead injecting the members defined in that class fragment.
+
+Let's say we want to create a metaprogram that will generate code equivalent to
+the following:
+
+```
+class a {
+  int foo() { return 0; }
+};
+```
+
+We can do that simply using an injection declaration as follows:
+```
+class a {
+  consteval -> __fragment class {
+    int foo() { return 0; }
+  };
+};
+```
+
+### Fragment Injection with Captures
+
+We can also write the previously example slightly differently using a capture.
+To do this, we will need a metaprogram declaration, paired with an
+injection statement.
+
+```
+class a {
+  consteval {
+    int my_captured_return_value = 0;
+
+    -> __fragment class {
+      int foo() { return my_captured_return_value; }
+    };
+  }
+};
+```
+
+At the moment, there is no way to specify alternative capture modes, and
+all captures are by value.
