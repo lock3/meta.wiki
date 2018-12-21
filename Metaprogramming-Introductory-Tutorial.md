@@ -322,7 +322,7 @@ inside of `namespace a` that we want to make constexpr, and rename.
 So we want to take a namespace that looks like the following:
 ```
 namespace a {
-  int pi = 3.14;
+  double pi = 3.14;
 
   int foo_1() { return 1; }
   int foo_2() { return 2; }
@@ -337,7 +337,7 @@ are cloned, and made constexpr, but _only_ the functions.
 So we want code equivalent to the following:
 ```
 namespace a {
-  int pi = 3.14;
+  double pi = 3.14;
 
   int foo_1() { return 1; }
   int foo_2() { return 2; }
@@ -356,7 +356,7 @@ namespace b {
 We can achieve that as follows:
 ```
 namespace a {
-  int pi = 3.14;
+  double pi = 3.14;
 
   int foo_1() { return 1; }
   int foo_2() { return 2; }
