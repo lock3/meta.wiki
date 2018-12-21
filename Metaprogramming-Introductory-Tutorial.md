@@ -568,8 +568,8 @@ Meaning if we have an injection heirarchy similar to the following:
  \
   |- Injection A
   |- Injection B
-  |\
-  | |- Injection C
+  | \
+  |  |- Injection C
   |
   |- Injection D
 ```
