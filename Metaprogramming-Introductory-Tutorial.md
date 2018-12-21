@@ -135,7 +135,18 @@ __fragment class {
 
 __fragment class A {
 };
+
+__fragment struct {
+};
+
+__fragment struct A {
+};
 ```
+
+As with a normal class, the choice between class and struct controls only
+the default access level of the contents. That's to say things injected
+via a class fragment will implicitly have private access, and things injected
+via a struct fragment will implicitly have public access.
 
 ## Injection
 
@@ -386,6 +397,7 @@ the following:
 
 ```
 class a {
+public:
   int foo() { return 0; }
 };
 ```
@@ -394,6 +406,17 @@ We can do that simply using an injection declaration as follows:
 ```
 class a {
   consteval -> __fragment class {
+  public:
+    int foo() { return 0; }
+  };
+};
+```
+
+It's worth noting, we could also choose to implement this slightly differently
+using a struct fragment which implicitly gives public access to its members:
+```
+class a {
+  consteval -> __fragment struct {
     int foo() { return 0; }
   };
 };
@@ -406,11 +429,11 @@ To do this, we will need a metaprogram declaration, paired with an
 injection statement.
 
 ```
-class a {
+struct a {
   consteval {
     int my_captured_return_value = 0;
 
-    -> __fragment class {
+    -> __fragment struct {
       int foo() { return my_captured_return_value; }
     };
   }
