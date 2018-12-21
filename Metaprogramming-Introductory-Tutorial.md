@@ -475,3 +475,106 @@ namespace b {
   }
 }
 ```
+
+## Nested Metaprograms
+
+With more complex metaprograms, it may become useful to use nesting, perhaps
+even to the point where it becomes necessary as a mater of practicality
+to keep a code base maintainable.
+
+Let's say our application architecture is a metaprogramming based component
+system. That's to say we have some entities, composed of various components.
+
+That's to say that, our components are setup via fragments which include
+a data member (the respective component object), and some delegating methods.
+The choice to use metaprogramming was based on a decision to eliminate
+boilerplate, and reduce oppertunities for developers to make small
+mistakes that cause large problems.
+
+Our code base currently looks something like what follows:
+
+```
+class entity_a {
+  constexpr -> position_component_fragment;
+  constexpr -> acceleration_component_fragment;
+  constexpr -> inventory_component_fragment;
+
+  void adjust_velocity(...);
+  ...
+};
+
+class entity_b {
+  constexpr -> position_component_injection;
+  constexpr -> acceleration_component_injection;
+  constexpr -> stopwatch_component_injection;
+
+  void adjust_velocity(...);
+  ...
+};
+
+...
+```
+
+Since adapting metaprograms for setting up our components, we've noticed a
+reduction in errors, however, our developers frequently intending to make an
+entity confrom to our `moveable` concept, which is composed of both the
+methods defined by the `position`, and `acceleration` components.
+
+Many of our entities also implement a duplicated function for adjusting
+their velocity.
+
+So, we've decided to rememedy this by creating a new `moveable` fragment.
+```
+constexpr moveable_composite_component_fragment = __fragment class {
+  constexpr -> position_component_injection;
+  constexpr -> acceleration_component_injection;
+
+  void adjust_velocity(...);
+};
+```
+
+This allows our developers to rewrite our existing entities more simply, and
+create new entities with slightly less code, giving a reduction in
+our hypothetical development time. It also gives us a new place for the
+duplicated `adjust_velocity` function, helping us with our goal of DRYing up
+the code.
+
+Our codebase is now structured as follows:
+
+```
+class entity_a {
+  constexpr -> moveable_composite_component_fragment;
+  constexpr -> inventory_component_fragment;
+  ...
+};
+
+class entity_b {
+  constexpr -> moveable_composite_component_fragment;
+  constexpr -> stopwatch_component_injection;
+  ...
+};
+
+...
+```
+
+### Order of Injection with Nesting
+
+Injection of declarations is in the order that injection statements are
+encountered in a depth first manor.
+
+Meaning if we have an injection heirarchy similar to the following:
+```
+- Target Class
+ \
+  |- Injection A
+  |- Injection B
+  |\
+  | |- Injection C
+  |
+  |- Injection D
+```
+
+Or in words, given a situation where `A`, `B`, and `D` are injected
+into `Target Class`, where `B` has a nested injection `C`.
+
+The order of injection will be `A`, `B`, `C`, `D`.
