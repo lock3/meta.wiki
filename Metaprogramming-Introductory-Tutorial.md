@@ -442,3 +442,36 @@ struct a {
 
 At the moment, there is no way to specify alternative capture modes, and
 all captures are by value.
+
+### Fragment Injection with Captures and Iteration
+
+Similar to iteration with declaration cloning, we can perform iteration
+with fragment injection.
+
+For instance, if we wanted to recreate `namespace b` from the
+Declaration Cloning with Iteration example:
+```
+namespace b {
+  constexpr int constexpr_foo_1() { return 1; }
+  constexpr int constexpr_foo_2() { return 2; }
+  ...
+  constexpr int constexpr_foo_n() { return n; }
+}
+```
+
+We can do that as follows. Let's say given an `n` value of `200`:
+```
+namespace b {
+  consteval {
+    const char* base_name = "constexpr_foo_";
+
+    for (int i = 1; i <= 200; ++i) {
+      -> __fragment namespace {
+        constexpr int unqualid(base_name, i)() {
+          return i;
+        }
+      };
+    }
+  }
+}
+```
