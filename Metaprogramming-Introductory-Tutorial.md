@@ -45,7 +45,7 @@ __reflect(query_get_type, refl); // returns `meta::info`
 
 At the time of writing, all queries applicable to `__reflect`
 imply one additional argument, of `meta::info` type. This
-could change at some point in the future, resulting a `__reflect`
+could change at some point in the future, resulting in a `__reflect`
 call that looks something like the following:
 ```
 __reflect(query_is_foo, refl, ignore_bar);
@@ -54,7 +54,7 @@ __reflect(query_is_foo, refl, ignore_bar);
 ### reflect_mod
 
 `__reflect_mod` is used for queries that modify a reflection in some way,
-and unlike `__reflect` has one return type `void`.
+and unlike `__reflect` has one return type, `void`.
 
 At the time of writing, all queries applicable to `__reflect_mod` imply
 two additional arguments, one of `meta::info` type, and one which is
@@ -104,14 +104,15 @@ const char* build_a_new_string() {
 
 ## Fragments
 
-Fragments can be thought of as "template code" in that, they are code which
-is intended not for execution, but for injection.
+A fragment can be thought of a snippet of "template code" in that, it's
+code which is intended not to be executed, but to be injected, and
+transformed into executeable code.
 
-All fragments support implicit capture of variables in their enclosing context.
-Allowing a degree of customization to a fragment. All fragments can similarly
-take any number of elements that would be found in their context traditional.
-For instance, anything valid inside of a namespace, is valid inside of a
-namespace fragment.
+All fragments support implicit capture of variables in their enclosing context
+-- this allows a degree of customization to a fragment. All fragments can
+similarly, take any number of elements that would be found in their context
+traditionally. For instance, anything valid inside of a namespace,
+is valid inside of a namespace fragment.
 
 Currently we have support for most forms of namespace, and class fragments.
 
@@ -145,8 +146,8 @@ __fragment struct A {
 
 As with a normal class, the choice between class and struct controls only
 the default access level of the contents. That's to say things injected
-via a class fragment will implicitly have private access, and things injected
-via a struct fragment will implicitly have public access.
+from a class fragment will implicitly have private access, and things injected
+from a struct fragment will implicitly have public access.
 
 ## Injection
 
@@ -174,14 +175,14 @@ consteval {
 ```
 
 An metaprogram declaration, contains any number of statements, and can be
-thought of as a special consteval function which does not take arguments
+thought of as a special consteval function which does not take arguments,
 and which is automatically executed.
 
 To inject code using a metaprogram declaration, you must use an
 injection statement. An injection statement can accept either a
 reflection, or a fragment.
 
-As an example of what this might look like:
+As an example, this might look like the following:
 ```
 consteval {
   meta::info foo_reflection = reflexpr(foo);
@@ -200,7 +201,7 @@ An injection declaration can be thought of as a shorthand for
 a metaprogram declaration paired with an injection statement.
 
 For instance, we could rewrite the Metaprogram Declaration
-concisely as:
+example more concisely as:
 ```
 consteval -> reflexpr(foo);
 ```
@@ -292,8 +293,8 @@ namespace b {
 }
 ```
 
-We can easily achieve this by using a combination of the concatenate intrinsic
-and a few `experimental/meta` functions.
+We can easily achieve this by using a combination of the `__concatenate`
+intrinsic and a few `experimental/meta` functions.
 
 ```
 namespace a {
@@ -484,9 +485,9 @@ to keep a code base maintainable.
 
 Let's say our application architecture is a metaprogramming based component
 system. That's to say we have some entities, composed of various components.
+Our components are setup via fragments which include a data member
+(the respective component object), and some delegating methods.
 
-That's to say that, our components are setup via fragments which include
-a data member (the respective component object), and some delegating methods.
 The choice to use metaprogramming was based on a decision to eliminate
 boilerplate, and reduce oppertunities for developers to make small
 mistakes that cause large problems.
@@ -504,9 +505,9 @@ class entity_a {
 };
 
 class entity_b {
-  constexpr -> position_component_injection;
-  constexpr -> acceleration_component_injection;
-  constexpr -> stopwatch_component_injection;
+  constexpr -> position_component_fragment;
+  constexpr -> acceleration_component_fragment;
+  constexpr -> stopwatch_component_fragment;
 
   void adjust_velocity(...);
   ...
@@ -515,19 +516,21 @@ class entity_b {
 ...
 ```
 
-Since adapting metaprograms for setting up our components, we've noticed a
-reduction in errors, however, our developers frequently intending to make an
+Since adopting metaprograms for setting up our components, we've noticed a
+reduction in errors, however, our developers frequently intend to make an
 entity confrom to our `moveable` concept, which is composed of both the
 methods defined by the `position`, and `acceleration` components.
 
 Many of our entities also implement a duplicated function for adjusting
 their velocity.
 
-So, we've decided to rememedy this by creating a new `moveable` fragment.
+So, we've decided to rememedy this by creating a new `moveable` fragment
+using nested injection.
+
 ```
 constexpr moveable_composite_component_fragment = __fragment class {
-  constexpr -> position_component_injection;
-  constexpr -> acceleration_component_injection;
+  constexpr -> position_component_fragment;
+  constexpr -> acceleration_component_fragment;
 
   void adjust_velocity(...);
 };
@@ -550,7 +553,7 @@ class entity_a {
 
 class entity_b {
   constexpr -> moveable_composite_component_fragment;
-  constexpr -> stopwatch_component_injection;
+  constexpr -> stopwatch_component_fragment;
   ...
 };
 
@@ -559,10 +562,10 @@ class entity_b {
 
 ### Order of Injection with Nesting
 
-Injection of declarations is in the order that injection statements are
-encountered in a depth first manor.
+The order in which injection are executed, is the order that
+injection statements are encountered, in a depth first manor.
 
-Meaning if we have an injection heirarchy similar to the following:
+Meaning, if we have an injection heirarchy similar to the following:
 ```
 - Target Class
  \
