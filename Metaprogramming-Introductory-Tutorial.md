@@ -171,7 +171,7 @@ A namespace fragment can be declared as follows, with or without a name:
 __fragment namespace {
 };
 
-__fragment namespace A {
+__fragment namespace a {
 };
 ```
 
@@ -182,13 +182,13 @@ A class fragment can be declared as follows, with or without a name:
 __fragment class {
 };
 
-__fragment class A {
+__fragment class a {
 };
 
 __fragment struct {
 };
 
-__fragment struct A {
+__fragment struct a {
 };
 ```
 
