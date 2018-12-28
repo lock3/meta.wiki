@@ -72,6 +72,54 @@ adding many additional arguments:
 __reflect_mod(query_set_foo, refl, bar_1, bar_2, ..., bar_n);
 ```
 
+## Printing
+
+We provide a number of intrinsics for printing. These run during constexpr eval.
+
+### reflect_print
+
+`__reflect_print` takes any number of string literals, and integers to be
+printed during constexpr eval. It's worth noting there is an
+implicit newline after printing.
+
+### reflect_pretty_print
+
+`__reflect_pretty_print` takes a reflection, then prints the equivalent source
+code for the reflected entity.
+
+Given the following source code:
+```
+int zero = 0;
+
+consteval {
+  __reflect_pretty_print(reflexpr(zero));
+}
+```
+
+You can expect output similar to the following:
+```
+zero
+```
+
+### reflect_dump
+
+`__reflect_dump` takes a reflection, then dump the AST for the reflected entity.
+
+Given the following source code:
+```
+int zero = 0;
+
+consteval {
+  __reflect_dump(reflexpr(zero));
+}
+```
+
+You can expect output similar to the following:
+```
+VarDecl 0x555561a83f70 <./example.cpp:5:1, col:12> col:5 referenced zero 'int' cinit
+`-IntegerLiteral 0x555561a83fd0 <col:12> 'int' 0
+```
+
 ## Constexpr Strings
 
 Sadly, there is not yet a constexpr string implementation, this is being worked
