@@ -717,18 +717,18 @@ Our code base currently looks something like what follows:
 
 ```
 class entity_a {
-  constexpr -> position_component_fragment;
-  constexpr -> acceleration_component_fragment;
-  constexpr -> inventory_component_fragment;
+  consteval -> position_component_fragment;
+  consteval -> acceleration_component_fragment;
+  consteval -> inventory_component_fragment;
 
   void adjust_velocity(...);
   ...
 };
 
 class entity_b {
-  constexpr -> position_component_fragment;
-  constexpr -> acceleration_component_fragment;
-  constexpr -> stopwatch_component_fragment;
+  consteval -> position_component_fragment;
+  consteval -> acceleration_component_fragment;
+  consteval -> stopwatch_component_fragment;
 
   void adjust_velocity(...);
   ...
@@ -750,8 +750,8 @@ using nested injection.
 
 ```
 constexpr moveable_composite_component_fragment = __fragment class {
-  constexpr -> position_component_fragment;
-  constexpr -> acceleration_component_fragment;
+  consteval -> position_component_fragment;
+  consteval -> acceleration_component_fragment;
 
   void adjust_velocity(...);
 };
@@ -767,14 +767,14 @@ Our codebase is now structured as follows:
 
 ```
 class entity_a {
-  constexpr -> moveable_composite_component_fragment;
-  constexpr -> inventory_component_fragment;
+  consteval -> moveable_composite_component_fragment;
+  consteval -> inventory_component_fragment;
   ...
 };
 
 class entity_b {
-  constexpr -> moveable_composite_component_fragment;
-  constexpr -> stopwatch_component_fragment;
+  consteval -> moveable_composite_component_fragment;
+  consteval -> stopwatch_component_fragment;
   ...
 };
 
