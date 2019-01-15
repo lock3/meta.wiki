@@ -15,7 +15,7 @@ We provide two header libraries for working with metaprograms:
 These libraries provide a number of functions to allow you to work with
 compile time reflections, and to assist you in building metaprograms.
 
-These functions are implemented via compiler instrinsics. Namely, `__reflect`
+These functions are implemented via compiler intrinsics. Namely, `__reflect`
 and `__reflect_mod`. There are currently virtually no safeguards around these
 intrinsics, meaning you can and should expect to break things
 if you use them directly.
