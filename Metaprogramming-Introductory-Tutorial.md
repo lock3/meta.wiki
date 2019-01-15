@@ -327,7 +327,7 @@ const char* build_a_new_string() {
 
 A fragment can be thought of a snippet of "template code" in that, it's
 code which is intended not to be executed, but to be injected, and
-transformed into executeable code.
+transformed into executable code.
 
 All fragments support implicit capture of variables in their enclosing context
 -- this allows a degree of customization to a fragment. All fragments can
