@@ -296,8 +296,8 @@ VarDecl 0x555561a83f70 <./example.cpp:5:1, col:12> col:5 referenced zero 'int' c
 ## Constexpr Strings
 
 Sadly, there is not yet a constexpr string implementation, this is being worked
-on by another group. As an interm solution, we provide the
-`__concatenate` instrinsic which concatenates any number of string literals,
+on by another group. As an interim solution, we provide the
+`__concatenate` intrinsic which concatenates any number of string literals,
 and integers to be joined inside of a constexpr evaluation context.
 
 For instance:
@@ -802,3 +802,60 @@ Or in words, given a situation where `A`, `B`, and `D` are injected
 into `Target Class`, where `B` has a nested injection `C`.
 
 The order of injection will be `A`, `B`, `C`, `D`.
+
+
+## Constexpr Memoized Fibonacci
+
+```
+const char* fib_prefix = "fib_";
+
+consteval const char* fib_name_at_index(int target_index) {
+  return __concatenate(fib_prefix, target_index);
+}
+
+template<int target_index>
+consteval meta::info get_fib() {
+  const char* target_name = fib_name_at_index(target_index);
+  return reflexpr(unqualid(target_name));
+}
+
+template<int target_index, int target_value>
+consteval void gen_fib_with_value() {
+  -> __fragment namespace {
+    constexpr int unqualid(fib_name_at_index(target_index)) = target_value;
+  }
+}
+
+template<int target_index>
+consteval void gen_fib() {
+  if (get_fib<target_index>())
+    return;
+
+  // Create any missing declarations.
+  if (get_fib<target_index - 1>())
+    return gen_fib<target_index - 1>();
+
+  meta::info n_1 = get_fib<target_index - 1>();
+  meta::info n_2 = get_fib<target_index - 2>();
+
+  constexpr int value = valueof(n_1) + valueof(n_2);
+  gen_fib_with_value<target_index, value>();
+}
+
+template<int target_index>
+consteval meta::info gen_fib() {
+  const char* target_name = fib_name_at_index(target_index);
+
+  // Call gen_fib_el to recursively create the reflection.
+  -> gen_fib_el<target_index>();
+}
+
+consteval {
+  // Seed fib values 1, and 2
+  -> gen_fib_with_value<1, 1>();
+  -> gen_fib_with_value<2, 1>();
+
+  // Gen fib values 3 - 5
+  -> gen_fib<5>();
+}
+```
