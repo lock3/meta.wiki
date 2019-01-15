@@ -395,7 +395,7 @@ consteval {
 }
 ```
 
-An metaprogram declaration, contains any number of statements, and can be
+A metaprogram declaration, contains any number of statements, and can be
 thought of as a special consteval function which does not take arguments,
 and which is automatically executed.
 
@@ -439,7 +439,7 @@ namespace a {
 }
 ```
 
-Now let's say we want an exact copy of function foo inside of namespace `b`.
+Now let's say we want an exact copy of function `foo` inside of namespace `b`.
 So the equivalent code that we want to write a metaprogram for would be:
 ```
 namespace a {
@@ -466,7 +466,7 @@ namespace b {
 ### Modified Declaration Cloning
 
 Building on the previous example, and adding a level of complexity. Let's
-say we wanted to instead inject a `constexpr` version of `foo`.
+say we wanted to instead inject a constexpr version of `foo`.
 To do this easily, we'll use the `experimental/meta` library.
 
 So plainly stated, what we intend to do is generate code equivalent to
@@ -500,7 +500,7 @@ namespace b {
 ```
 
 While it may seem obvious, it's important to note, multiple modifications can
-be applied to the same reflection. For instance, let's say namespace b follows
+be applied to the same reflection. For instance, let's say namespace `b` follows
 a convention where all constexpr functions have a `constexpr_` prefix.
 
 We want code equivalent to the following:
@@ -539,7 +539,7 @@ namespace b {
 
 Making a copy of single declaration with a few modifications is neat, and
 allows our code base to be more DRY. However, maybe there are many functions
-inside of `namespace a` that we want to make constexpr, and rename.
+inside of namespace `a` that we want to make constexpr, and rename.
 
 So we want to take a namespace that looks like the following:
 ```
@@ -553,7 +553,7 @@ namespace a {
 }
 ```
 
-Then generate `namespace b`, where all the functions inside of `namespace a`
+Then generate namespace `b`, where all the functions inside of namespace `a`
 are cloned, and made constexpr, but _only_ the functions.
 
 So we want code equivalent to the following:
@@ -670,7 +670,7 @@ all captures are by value.
 Similar to iteration with declaration cloning, we can perform iteration
 with fragment injection.
 
-For instance, if we wanted to recreate `namespace b` from the
+For instance, if we wanted to recreate namespace `b` from the
 Declaration Cloning with Iteration example:
 ```
 namespace b {
@@ -701,7 +701,7 @@ namespace b {
 ## Nested Metaprograms
 
 With more complex metaprograms, it may become useful to use nesting, perhaps
-even to the point where it becomes necessary as a mater of practicality
+even to the point where it becomes necessary as a matter of practicality
 to keep a code base maintainable.
 
 Let's say our application architecture is a metaprogramming based component
@@ -710,7 +710,7 @@ Our components are setup via fragments which include a data member
 (the respective component object), and some delegating methods.
 
 The choice to use metaprogramming was based on a decision to eliminate
-boilerplate, and reduce oppertunities for developers to make small
+boilerplate, and reduce opportunities for developers to make small
 mistakes that cause large problems.
 
 Our code base currently looks something like what follows:
@@ -739,13 +739,13 @@ class entity_b {
 
 Since adopting metaprograms for setting up our components, we've noticed a
 reduction in errors, however, our developers frequently intend to make an
-entity confrom to our `moveable` concept, which is composed of both the
+entity conform to our `moveable` concept, which is composed of both the
 methods defined by the `position`, and `acceleration` components.
 
 Many of our entities also implement a duplicated function for adjusting
 their velocity.
 
-So, we've decided to rememedy this by creating a new `moveable` fragment
+So, we've decided to remedy this by creating a new `moveable` fragment
 using nested injection.
 
 ```
@@ -786,7 +786,7 @@ class entity_b {
 The order in which injection are executed, is the order that
 injection statements are encountered, in a depth first manor.
 
-Meaning, if we have an injection heirarchy similar to the following:
+Meaning, if we have an injection hierarchy similar to the following:
 ```
 - Target Class
  \
@@ -802,60 +802,3 @@ Or in words, given a situation where `A`, `B`, and `D` are injected
 into `Target Class`, where `B` has a nested injection `C`.
 
 The order of injection will be `A`, `B`, `C`, `D`.
-
-
-## Constexpr Memoized Fibonacci
-
-```
-const char* fib_prefix = "fib_";
-
-consteval const char* fib_name_at_index(int target_index) {
-  return __concatenate(fib_prefix, target_index);
-}
-
-template<int target_index>
-consteval meta::info get_fib() {
-  const char* target_name = fib_name_at_index(target_index);
-  return reflexpr(unqualid(target_name));
-}
-
-template<int target_index, int target_value>
-consteval void gen_fib_with_value() {
-  -> __fragment namespace {
-    constexpr int unqualid(fib_name_at_index(target_index)) = target_value;
-  }
-}
-
-template<int target_index>
-consteval void gen_fib() {
-  if (get_fib<target_index>())
-    return;
-
-  // Create any missing declarations.
-  if (get_fib<target_index - 1>())
-    return gen_fib<target_index - 1>();
-
-  meta::info n_1 = get_fib<target_index - 1>();
-  meta::info n_2 = get_fib<target_index - 2>();
-
-  constexpr int value = valueof(n_1) + valueof(n_2);
-  gen_fib_with_value<target_index, value>();
-}
-
-template<int target_index>
-consteval meta::info gen_fib() {
-  const char* target_name = fib_name_at_index(target_index);
-
-  // Call gen_fib_el to recursively create the reflection.
-  -> gen_fib_el<target_index>();
-}
-
-consteval {
-  // Seed fib values 1, and 2
-  -> gen_fib_with_value<1, 1>();
-  -> gen_fib_with_value<2, 1>();
-
-  // Gen fib values 3 - 5
-  -> gen_fib<5>();
-}
-```
