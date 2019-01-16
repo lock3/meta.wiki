@@ -1,5 +1,3 @@
-# Branch
-
 This page exists to give a high level overview of branch state, and reference to specific revision numbers to build against.
 
 ### llvm core
