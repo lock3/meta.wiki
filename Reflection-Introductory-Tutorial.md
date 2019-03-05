@@ -286,3 +286,212 @@ const char* build_a_new_string() {
   return __concatenate(a, b, c);
 }
 ```
+
+## Generating SQL
+
+The reflections facilities presented here provide a powerful facility for
+performing a number of common tasks, some of which have not been reasonably
+achievable in C++. Generating SQL for a model is one such example.
+
+Let's say we're creating a game with persisted player information,
+given the following player model:
+```
+enum class cardinal_direction { NORTH, EAST, SOUTH, WEST };
+
+class player {
+  float pos_x;
+  float pos_y;
+  float pos_z;
+  int level;
+
+  cardinal_direction calculate_cardinal_direction() const;
+};
+```
+
+We can write a function using reflection, to generate the SQL to create
+the table for this player model. For this particular example, we'll be
+using SQLite dialect, though it's not hard to imagine a system which
+could work with alternative SQL dialects, or multiple SQL dialects
+simultaneously.
+
+The SQL we want to generate is as follows:
+```
+CREATE TABLE player(pos_x FLOAT, pos_y FLOAT, pos_z FLOAT, level INTEGER);
+```
+
+### Generating the Table Name
+
+```
+CREATE TABLE player
+```
+
+The first thing we'll need to do is get the name of the model (class).
+To do this we can use `meta::name_of`.
+```
+consteval const char* generate_table_sql(meta::info clazz) {
+  const char *table_name = meta::name_of(clazz);
+}
+```
+
+### Iterating Over Class Members
+
+```
+( ... );
+```
+
+The next thing we'll need to do is iterate over the class members
+using reflection. This task can be accomplished using `meta::range`.
+```
+consteval const char* generate_table_sql(meta::info clazz) {
+  const char *table_name = meta::name_of(clazz);
+  for (meta::info member : meta::range(clazz)) {
+    ...
+  }
+}
+```
+
+We're not done yet however, as we need to ensure we're not generating
+SQL for anything but data members. We can fix this with a simple check:
+```
+consteval const char* generate_table_sql(meta::info clazz) {
+  const char *table_name = meta::name_of(clazz);
+  for (meta::info member : meta::range(clazz)) {
+    if (!meta::is_data_member(member))
+      continue;
+
+    ...
+  }
+}
+
+```
+
+### Generating Columns
+
+```
+pos_x FLOAT
+```
+
+It's not enough to just iterate over the members of our player model,
+we must generate SQL for each column. We can do that by passing
+the member reflection into another function which generates the column SQL.
+
+#### Generating Column Type
+
+Before we can generate the entire column SQL however, we'll need to a way
+to generate the appropriate column type name from the C++ type. To do this
+we must first get the type using `meta::type_of`, once we have the type
+we can test it a couple of different ways. The choice between the
+two in this case is a matter of personal preference, and the intent of
+the design.
+
+##### By Equivalence
+
+Reflection values are comparable, so the first way we can perform type matching
+is by doing an equivalence test. This has the advantage of being very precise,
+and only matching if the type is exactly what you're expecting:
+```
+consteval const char* to_sql(meta::info type) {
+  if (type == reflexpr(int)) {
+    return "INTEGER";
+  }
+  if (type == reflexpr(float)) {
+    return "FLOAT";
+  }
+  return "UNKNOWN";
+}
+```
+
+##### By Interogation
+
+The second way we can perform type matching is by interogating the reflection
+to figure out what is being reflected. This has the advantage of being very
+flexible and allowing you to write slightly more general code:
+```
+consteval const char* to_sql(meta::info type) {
+  if (meta::is_integral_type(type)) {
+    return "INTEGER";
+  }
+  if (meta::is_floating_point_type(type)) {
+    return "FLOAT";
+  }
+  return "UNKNOWN";
+}
+```
+
+#### Creating the Column SQL
+
+Now that we've got a means of generating the column type (`to_sql`),
+we can use it, along with `meta::name_of` and `__concatenate` to generate
+our desired column SQL as follows:
+
+```
+consteval const char* generate_column_sql(meta::info data_member) {
+  return __concatenate(meta::name_of(data_member), " ", to_sql(meta::type_of(data_member)));
+}
+
+consteval const char* generate_table_sql(meta::info clazz) {
+  const char *table_name = meta::name_of(clazz);
+  for (meta::info member : meta::range(clazz)) {
+    if (!meta::is_data_member(member))
+      continue;
+
+    generate_column_sql(member);
+  }
+}
+```
+
+### Putting It All Together
+
+Now that we've got the individual pieces, we just need to plumb them
+together with some string concatenations:
+
+```
+consteval const char* to_sql(meta::info type) {
+  if (type == reflexpr(int)) {
+    return "INTEGER";
+  }
+  if (type == reflexpr(float)) {
+    return "FLOAT";
+  }
+  return "UNKNOWN";
+}
+
+consteval const char* generate_column_sql(meta::info data_member) {
+  return __concatenate(meta::name_of(data_member), " ", to_sql(meta::type_of(data_member)));
+}
+
+consteval const char* generate_table_sql(meta::info clazz) {
+  const char *table_name = meta::name_of(clazz);
+
+  const char *table_sql = __concatenate("CREATE TABLE ", table_name, "(");
+  bool first_seen = false;
+  for (meta::info member : meta::range(clazz)) {
+    if (!meta::is_data_member(member))
+      continue;
+
+    if (first_seen)
+      table_sql = __concatenate(table_sql, ", ");
+
+    table_sql = __concatenate(table_sql, generate_column_sql(member));
+    first_seen = true;
+  }
+  return __concatenate(table_sql, ");");
+}
+
+enum class cardinal_direction { NORTH, EAST, SOUTH, WEST };
+
+class player {
+  float pos_x;
+  float pos_y;
+  float pos_z;
+  int level;
+
+  cardinal_direction calculate_cardinal_direction() const;
+};
+```
+
+To see the generated SQL, we can simply add some constexpr variables:
+```
+constexpr const char* table_sql = generate_table_sql(reflexpr(player));
+constexpr auto __dummy = __reflect_print(table_sql);
+```
