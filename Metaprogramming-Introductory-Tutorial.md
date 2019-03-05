@@ -678,7 +678,7 @@ the class, and replace it.
 
 This can be useful in many cases. One example is in attempting to modernize
 legacy applications. Let's say that our code base has many legacy "models"
-which use unnecessary suffixes (i.e. `"_str"` for `std::string`,
+which use unnecessary suffixes (e.g. `"_str"` for `std::string`,
 `"_int"` for `int`, etc). We can create a metaclass that allows us to write
 modern code, that gets converted to our legacy structure to maintain binary
 compatibility.
