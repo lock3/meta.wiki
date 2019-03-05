@@ -513,3 +513,296 @@ Or in words, given a situation where `A`, `B`, and `D` are injected
 into `Target Class`, where `B` has a nested injection `C`.
 
 The order of injection will be `A`, `B`, `C`, `D`.
+
+## Metaclasses
+
+Another practical case for metaprograms is helping us implement patterns
+we're already used to, faster.
+
+### The Metaprogram Declaration Way
+
+Let's say you regularly are writing models for a database that look
+somewhat similar to the following model:
+```
+class book_model {
+  std::string author_name;
+  int page_count;
+
+public:
+  book_model(const std::string& author_name, const int& page_count)
+    : author_name(author_name), page_count(page_count) { }
+
+  void set_author_name(const std::string& author_name) {
+    this->author_name = author_name;
+  }
+
+  std::string get_author_name() const {
+    return author_name;
+  }
+
+  void set_page_count(const int& page_count) {
+    this->page_count = page_count;
+  }
+
+  int get_page_count() const {
+    return page_count;
+  }
+};
+```
+
+There is a tremendous amount of boiler plate presented here.
+With tools already presented we can write a metaprogram to simplify this:
+```
+consteval void gen_member(meta::info member) {
+  -> __fragment struct {
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
+      this->unqualid(meta::name_of(member)) = new_val;
+    }
+  };
+
+  -> __fragment struct {
+    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
+      return unqualid(meta::name_of(member));
+    }
+  };
+}
+
+consteval void gen_members(meta::info clazz) {
+  for (meta::info member : meta::range(clazz)) {
+    if (meta::is_data_member(member))
+      gen_member(member);
+  }
+}
+
+class book_model {
+  std::string author_name;
+  int page_count;
+
+public:
+  book_model(const std::string& author_name, const int& page_count)
+    : author_name(author_name), page_count(page_count) { }
+
+  consteval {
+    gen_members(reflexpr(book_model));
+  }
+};
+```
+
+However, this leaves opportunity for errors. The user can reflect on the wrong
+class, and inject getters and setters for another class. In this particular
+example, this would likely be caught by the compiler as there would have
+to be data members of equivalent type and name. However, even in this
+best case scenario, that's wasted development time.
+
+There are other avoidable errors that occur with this approach as well.
+Let's say we added a method to the `book_model`, and for simplicity's
+sake, we updated `gen_members` to have an else case that simply
+injects the member:
+```
+consteval void gen_members(meta::info clazz) {
+  for (meta::info member : meta::range(clazz)) {
+    if (meta::is_data_member(member))
+      gen_member(member);
+    else
+      -> member;
+  }
+}
+```
+
+This code may seem innocent enough, however, it will result in a compile time
+infinite loop. The metaprogram declaration will be picked up in our loop over
+the members of `clazz`, injected then run, again, and again.
+
+### The Metaclass Way
+
+Thus we have metaclasses, which both reduce the amount of code that
+needs written, and make it quite difficult to run into these problems.
+
+The following code is equivalent to our previous working example, execpt using
+a metaclass:
+```
+consteval void gen_member(meta::info member) {
+  -> __fragment struct {
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
+      this->unqualid(meta::name_of(member)) = new_val;
+    }
+  };
+
+  -> __fragment struct {
+    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
+      return unqualid(meta::name_of(member));
+    }
+  };
+}
+
+consteval void model(meta::info clazz) {
+  for (meta::info member : meta::range(clazz)) {
+    -> member;
+
+    if (meta::is_data_member(member))
+      gen_member(member);
+  }
+}
+
+class(model) book_model {
+  std::string author_name;
+  int page_count;
+
+public:
+  book_model(const std::string& author_name, const int& page_count)
+    : author_name(author_name), page_count(page_count) { }
+};
+```
+
+
+You can see a few minor but significant changes. It's no longer possible
+to apply the metafunction to the wrong class, as the metafunction is part
+of the class declaration itself.
+
+Additionally, there is no longer the need for a metaprogram declaration
+in the class definition. Instead, the metaclass is specified in the
+declaration via `class(meta-function-name)`. This eliminates the
+possibility of having our metafunction accidentally inject itself
+resulting in an infinite loop.
+
+An arguable simplicity is also introduced, as additionally, the only
+members that will remain in the class, are specifically the memebers you
+inject.
+
+### Transformative Properties
+
+Building on our previous example, it may be noted, that since only the
+injected members remain in the class after application of the metaclass,
+this provides the oppurtunity for metaclasses to take existing content in
+the class, and replace it.
+
+This can be useful in many cases. One example is in attempting to modernize
+legacy applications. Let's say that our code base has many legacy "models"
+which use unnecessary suffixes (i.e. "_str" for std::string,
+"_int" for int, etc). We can create a metaclass that allows us to write
+modern code, that gets converted to our legacy structure to maintain binary
+compatibility.
+
+Take the following legacy source:
+```
+class book_model {
+  std::string author_name_str;
+  int page_count_int;
+
+public:
+  book_model(const std::string& author_name_str, const int& page_count_int)
+    : author_name(author_name_str), page_count(page_count_int) { }
+
+  void set_author_name_str(const std::string& author_name_str) {
+    this->author_name_str = author_name_str;
+  }
+
+  std::string get_author_name_str() const {
+    return author_name_str;
+  }
+
+  void set_page_count_int(const int& page_count_int) {
+    this->page_count_int = page_count_int;
+  }
+
+  int get_page_count_int() const {
+    return page_count_int;
+  }
+}
+```
+
+We can create the following metaclass which is a slight modification of our
+previous metaclass:
+```
+consteval const char* get_legacy_suffix(meta::info member) {
+  meta::info member_type = meta::type_of(member);
+
+  if (member_type == reflexpr(std::string))
+    return "_str";
+  else if (member_type == reflexpr(int))
+    return "_int";
+
+  return "";
+}
+
+consteval const char* get_legacy_name(meta::info member) {
+  return __concatenate(meta::name_of(member), get_legacy_suffix(member));
+}
+
+consteval void gen_legacy_member(meta::info member) {
+  meta::set_new_name(member, get_legacy_name(member));
+  -> member;
+
+  -> __fragment struct {
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
+      this->unqualid(meta::name_of(member)) = new_val;
+    }
+  };
+
+  -> __fragment struct {
+    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
+      return unqualid(meta::name_of(member));
+    }
+  };
+}
+
+consteval void legacy_model(meta::info clazz) {
+  for (meta::info member : meta::range(clazz)) {
+    if (meta::is_data_member(member)) {
+      gen_legacy_member(member);
+      continue;
+    }
+
+    -> member;
+  }
+}
+
+class(legacy_model) book_model {
+  std::string author_name;
+  int page_count;
+
+public:
+  book_model(const std::string& author_name, const int& page_count)
+    : author_name(author_name), page_count(page_count) { }
+};
+```
+
+If we wanted to take this a step further, and allow new code to use member
+functions without the suffix, we could modify our original `gen_members`
+function, making a `gen_modern_members_for_legacy_member`:
+```
+consteval void gen_modern_members_for_legacy_member(meta::info member) {
+  -> __fragment struct {
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
+      this->unqualid(get_legacy_name(member)) = new_val;
+    }
+  };
+
+  -> __fragment struct {
+    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
+      return unqualid(get_legacy_name(member));
+    }
+  };
+}
+```
+
+Then to use it, we change our `legacy_model` metafunction slightly:
+```
+consteval void legacy_model(meta::info clazz) {
+  for (meta::info member : meta::range(clazz)) {
+    if (meta::is_data_member(member)) {
+      gen_legacy_member(member);
+      // Call to our new function, so that we generate compatible modern members
+      gen_modern_members_for_legacy_member(member);
+      continue;
+    }
+
+    -> member;
+  }
+}
+```
+
+This puts us in a great situation going forward, as we can deprecate the legacy
+logic. Once sufficient time has passed and all code has been adapted to the new
+pattern, we simply change `legacy_model` to `model`, and all the legacy
+generation is removed, with no binary incompatibilities introduced.
