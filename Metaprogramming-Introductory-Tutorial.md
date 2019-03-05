@@ -769,7 +769,7 @@ public:
 
 If we wanted to take this a step further, and allow new code to use member
 functions without the suffix, we could modify our original `gen_members`
-function, making a `gen_modern_members_for_legacy_member`:
+function, making a `gen_modern_members_for_legacy_member` function:
 ```
 consteval void gen_modern_members_for_legacy_member(meta::info member) {
   -> __fragment struct {
