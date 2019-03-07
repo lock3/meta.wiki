@@ -555,8 +555,8 @@ With tools already presented we can write a metaprogram to simplify this:
 ```
 consteval void gen_member(meta::info member) {
   -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
-      this->unqualid(meta::name_of(member)) = new_val;
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
+      this->unqualid(meta::name_of(member)) = unqualid(meta::name_of(member));
     }
   };
 
@@ -623,8 +623,8 @@ a metaclass:
 ```
 consteval void gen_member(meta::info member) {
   -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
-      this->unqualid(meta::name_of(member)) = new_val;
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
+      this->unqualid(meta::name_of(member)) = unqualid(meta::name_of(member));
     }
   };
 
@@ -734,8 +734,8 @@ consteval void gen_legacy_member(meta::info member) {
   -> member;
 
   -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
-      this->unqualid(meta::name_of(member)) = new_val;
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
+      this->unqualid(meta::name_of(member)) = unqualid(meta::name_of(member));
     }
   };
 
@@ -773,8 +773,8 @@ function, making a `gen_modern_members_for_legacy_member` function:
 ```
 consteval void gen_modern_members_for_legacy_member(meta::info member) {
   -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& new_val) {
-      this->unqualid(get_legacy_name(member)) = new_val;
+    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
+      this->unqualid(get_legacy_name(member)) = unqualid(meta::name_of(member));
     }
   };
 
