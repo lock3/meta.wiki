@@ -492,28 +492,6 @@ class entity_b {
 ...
 ```
 
-### Order of Injection with Nesting
-
-The order in which injection are executed, is the order that
-injection statements are encountered, in a depth first manor.
-
-Meaning, if we have an injection hierarchy similar to the following:
-```
-- Target Class
- \
-  |- Injection A
-  |- Injection B
-  | \
-  |  |- Injection C
-  |
-  |- Injection D
-```
-
-Or in words, given a situation where `A`, `B`, and `D` are injected
-into `Target Class`, where `B` has a nested injection `C`.
-
-The order of injection will be `A`, `B`, `C`, `D`.
-
 ## Metaclasses
 
 Another practical case for metaprograms is helping us implement patterns
@@ -806,3 +784,196 @@ This puts us in a great situation going forward, as we can deprecate the legacy
 logic. Once sufficient time has passed and all code has been adapted to the new
 pattern, we simply change `legacy_model` to `model`, and all the legacy
 generation is removed, with no binary incompatibilities introduced.
+
+## Fragment Requirements
+
+While writing fragments, you sometimes want to depend on a named entity
+which will be found in the context being injected into.
+
+### Required Types
+
+Required types are specified with the syntax:
+```
+requires typename identifier;
+```
+
+Where `identifier` is the `identifier` for a `type-name` to be resolved when
+this declaration is injected.
+
+Prior to injection, inside the fragment preceding the required type declaration,
+`identifier` is a dependent type. At the point of injection the `type-name` is
+looked up. If a corresponding type is found, it's then subsisted for all
+coresponding dependent types.
+
+With this system, you can refer to a type that isn't fully defined yet,
+and provided the type is fully defined at the injection site, use
+it as if it were.
+
+As a simple example, consider:
+```
+constexpr auto frag = __fragment {
+  requires typename Foo;
+
+  Foo x;
+  return x.val;
+};
+
+struct Foo {
+  int val = 10;
+};
+
+int return_num() {
+  consteval -> frag;
+}
+```
+
+## Injection into Alternative Contexts
+
+The injection statement, by default will inject into the current context of the
+metaprogram. However, in certain circumstances it is desirable to inject
+into other contexts.
+
+### Injection into the Parent Namespace
+
+Injection into the parent namespace can be acheived by adding the `namespace`
+keyword, before the fragment or reflection being injected.
+
+As an example, let's say we wanted to add a factory function to the enclosing
+namespace of our class, generating logic similar to the following:
+```
+class factory_instance {
+  int value;
+
+public:
+  factory_instance(int v) : value(v) { }
+
+  int get_value() { return value; }
+  void set_value(int v) { this->value = v; }
+};
+
+factory_instance create_factory_instance() {
+  return factory_instance(10);
+}
+```
+
+
+To inject into the parent namespace, you must specify an injection context,
+for example:
+```
+-> namespace injection;
+```
+
+This comes together as follows:
+```
+class factory_instance {
+  int value;
+
+public:
+  factory_instance(int v) : value(v) { }
+
+  int get_value() { return value; }
+  void set_value(int v) { this->value = v; }
+
+  consteval -> namespace __fragment namespace {
+    requires typename factory_instance;
+
+    factory_instance create_factory_instance() {
+      return factory_instance(10);
+    }
+  }
+};
+```
+
+Note the use of the required typename. This allows us to use the
+`factory_instance` type as if it is fully defined.
+
+### Injecting into the Specified Namespace
+
+In some cases, it may be desireable to inject into a specific namespace.
+
+As an example, let's say, you're creating a gemoetry library, and you
+want all areas function to live under the same namespace, but be defined
+with the class. As an example consider:
+```
+namespace {
+  struct square {
+    unsigned width, height;
+  };
+
+  namespace area {
+    unsigned calculate(const square& s) {
+      return s.width * s.height;
+    }
+  }
+}
+```
+
+To inject into a specific namespace, you must specify an injection context,
+for example:
+```
+-> namespace(namespace-name) injection;
+```
+
+This comes together as follows:
+```
+namespace shape {
+  namespace area { }
+
+  struct square {
+    unsigned width, height;
+
+    consteval -> namespace(area) __fragment namespace {
+      requires typename square;
+
+      unsigned calculate(const square& s) {
+        return s.width * s.height;
+      }
+    }
+  };
+}
+```
+
+### Order of Injection with Nesting
+
+When all injections are destined for the same target, the order of injection
+is the order in which the injections are encountered, in a depth first manor.
+
+Meaning, if we have an injection hierarchy similar to the following:
+```
+- Target Class
+ \
+  |- Injection A
+  |- Injection B
+  | \
+  |  |- Injection C
+  |
+  |- Injection D
+```
+
+Or in words, given a situation where `A`, `B`, and `D` are injected
+into `Target Class`, where `B` has a nested injection `C`.
+
+The order of injection will be `A`, `B`, `C`, `D`.
+
+This situation changes slightly if one of the injections injects
+into a namespace. For instance, if `B` is an injection into a namespace,
+the hierarchy would then look as follows:
+```
+- Target Class
+ \
+  |- Injection A
+  |- Injection D
+- Injection B
+ \
+  |- Injection C
+```
+
+Or in words, given a situation where `A`, `B`, and `D` are injected
+into `Target Class`, where `B` is a namespace injection with
+a nested injection `C`.
+
+The order of injection will be `A`, `D`, `B`, `C`.
+
+This allows for the definition of `Target Class` to be completed, so that
+it can be used as a complete type in the namespace injection. This same
+pattern is followed even when `Target Class` is not a class for consitency.
