@@ -827,6 +827,144 @@ int return_num() {
 }
 ```
 
+### Required Declarators
+You can also require an unqualifier declarator in the top-level of a fragment.
+
+Required declarators in a statement or namespace injection will require any
+regular declarator that can be looked up. Required declarator in a class
+injection will find a member of the injectee class that was declared before
+the point of requirement.
+
+For example,
+```
+constexpr -> __fragment {
+  requires int x;
+  x = 10;
+}
+
+int x;
+```
+
+```
+struct example {
+  void foo() {}
+
+  constexpr -> __fragment struct {
+    requires void foo();
+  };
+};
+```
+
+Note that in the case of non-class injections, we can declare the requiree after
+we've required it, as the true lookup does not happen until injection time.
+
+It is important to remember that the qualified types of the requirement and the
+requiree must match /exactly,/ down to constexpr-ness or reference-ness. In the
+case below, we list some possible mistakes that can be made.
+```
+constexpr int x;
+consteval -> __fragment {
+  requires int x; // ERROR: required type `int` does not match `constexpr int`
+};
+```
+
+```
+void f(int &x) {
+  consteval -> __fragment {
+    requires int x; // ERROR: required type `int` does not match `int&`
+  };
+}
+```
+
+#### Required Variables and Functions
+In a non-class context, we can require regular variable and function
+declarators.
+
+Variables are a rather intuitive case and were explained above. Functions, if
+overloaded, require more thought. Remember that every overload must be
+/individually/ required, and take great care when involving default arguments.
+
+The overload that is selected follows the same argument-dependent lookup rules
+as do overloaded function calls. 
+
+```
+__fragment {
+  requires void f();
+};
+
+void f() {}
+void f(int a) {}
+```
+
+As you may intuit, the f() with no parameters is required here. If we want
+to use both functions in our fragment, we will need to require them both.
+
+```
+__fragment {
+  requires void f();
+  requires void f(int a);
+  f();
+  f(29);
+};
+```
+
+As mentioned above, we can use shorthand with default arguments as well.
+```
+__fragment {
+  requires void f();
+  f();
+};
+
+void f(int a = 0; int b = 0) {}
+```
+
+Here we will be requiring and calling f(int, int). Currently, we are only able
+to call the function with the arguments we required. Thus, if we want to use the
+`a` parameter, we'll have to require it as below.
+```
+__fragment {
+  requires void f(int a);
+  f();
+  f(20);
+  f(20, 40); // ERROR: use of undeclared function.
+};
+
+void f(int a = 0; int b = 0) {}
+```
+
+#### Required Methods and Fields
+Required methods and fields follow the same general rules as normal functions
+and variables, but lookup is restricted to within the class and its bases. As
+such, any required declarator in a class fragment will be requiring a member of
+that class.
+
+Keep in mind the access specifier of what you are requiring! A private member
+of a publicly inherited class will not be circumvented here.
+
+Since we will often be declaring methods in this context, it is noteworthy here
+that the required declaration must be declared in a fragment, not within a lower
+declaration inside the fragment.
+
+Below is a trivial example.
+```
+int x;
+
+struct S {
+  void foo() {}
+  void foo(int a) {}
+  consteval -> __fragment struct {
+    requires void foo(int a);
+    void new_function() {
+      foo(42);
+      requires void foo(); // ERROR: invalid context
+    }
+
+    requires int x; // ERROR: `int x` not found.
+  };
+};
+
+```
+
 ## Injection into Alternative Contexts
 
 The injection statement, by default will inject into the current context of the
