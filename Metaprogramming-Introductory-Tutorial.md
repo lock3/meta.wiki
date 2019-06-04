@@ -802,8 +802,8 @@ this declaration is injected.
 
 Prior to injection, inside the fragment preceding the required type declaration,
 `identifier` is a dependent type. At the point of injection the `type-name` is
-looked up. If a corresponding type is found, it's then subsisted for all
-coresponding dependent types.
+looked up. If a corresponding type is found, it's then substituted for all 
+corresponding dependent types.
 
 With this system, you can refer to a type that isn't fully defined yet,
 and provided the type is fully defined at the injection site, use
@@ -855,7 +855,7 @@ struct example {
 };
 ```
 
-Note that in the case of non-class injections, we can declare the requiree after
+Note that in the case of non-class injections, we can declare the required decl after
 we've required it, as the true lookup does not happen until injection time.
 
 It is important to remember that the qualified types of the requirement and the
@@ -973,7 +973,7 @@ into other contexts.
 
 ### Injection into the Parent Namespace
 
-Injection into the parent namespace can be acheived by adding the `namespace`
+Injection into the parent namespace can be achieved by adding the `namespace`
 keyword, before the fragment or reflection being injected.
 
 As an example, let's say we wanted to add a factory function to the enclosing
