@@ -596,7 +596,7 @@ the members of `clazz`, injected then run, again, and again.
 Thus we have metaclasses, which both reduce the amount of code that
 needs written, and make it quite difficult to run into these problems.
 
-The following code is equivalent to our previous working example, execpt using
+The following code is equivalent to our previous working example, except using
 a metaclass:
 ```
 consteval void gen_member(meta::info member) {
@@ -644,14 +644,14 @@ possibility of having our metafunction accidentally inject itself
 resulting in an infinite loop.
 
 An arguable simplicity is also introduced, as additionally, the only
-members that will remain in the class, are specifically the memebers you
+members that will remain in the class, are specifically the members you
 inject.
 
 ### Transformative Properties
 
 Building on our previous example, it may be noted, that since only the
 injected members remain in the class after application of the metaclass,
-this provides the oppurtunity for metaclasses to take existing content in
+this provides the opportunity for metaclasses to take existing content in
 the class, and replace it.
 
 This can be useful in many cases. One example is in attempting to modernize
@@ -1027,9 +1027,9 @@ Note the use of the required typename. This allows us to use the
 
 ### Injecting into the Specified Namespace
 
-In some cases, it may be desireable to inject into a specific namespace.
+In some cases, it may be desirable to inject into a specific namespace.
 
-As an example, let's say, you're creating a gemoetry library, and you
+As an example, let's say, you're creating a geometry library, and you
 want all areas function to live under the same namespace, but be defined
 with the class. As an example consider:
 ```
@@ -1074,7 +1074,7 @@ namespace shape {
 ### Order of Injection with Nesting
 
 When all injections are destined for the same target, the order of injection
-is the order in which the injections are encountered, in a depth first manor.
+is the order in which the injections are encountered, in a depth first manner.
 
 Meaning, if we have an injection hierarchy similar to the following:
 ```
@@ -1114,4 +1114,4 @@ The order of injection will be `A`, `D`, `B`, `C`.
 
 This allows for the definition of `Target Class` to be completed, so that
 it can be used as a complete type in the namespace injection. This same
-pattern is followed even when `Target Class` is not a class for consitency.
+pattern is followed even when `Target Class` is not a class for consistency.
