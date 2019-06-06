@@ -870,7 +870,7 @@ This makes use of both parameter injection, and variadic unqualid to call out
 to the original implementation forwarding all arguments, while wrapping
 the function with the timings system.
 
-This meta function could then be applied to any compatible exisiting class.
+This meta function could then be applied to any compatible existing class.
 
 ## Fragment Requirements
 
@@ -925,7 +925,7 @@ requires decl-specifier-seq declarator;
 Where `declarator` is any valid C++ `declarator`, and `decl-specifier-seq`
 is a `decl-specifier-seq` of specifiers required to be on the declaration.
 This means that required declarations will only find declarations where
-both the declarator and the its specifiers match.
+both the declarator and its specifiers match.
 
 As an example, consider the following three cases:
 ```
@@ -995,7 +995,7 @@ consteval -> __fragment namespace {
 ```
 
 Additionally, as argument dependent lookup is applied, a required declarator
-with no arugments can find a declaration which accepts multiple arguments,
+with no arguments can find a declaration which accepts multiple arguments,
 as demonstrated in the following example:
 ```
 int f(int a = 0, int b = 0) {}
