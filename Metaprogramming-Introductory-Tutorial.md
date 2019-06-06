@@ -46,7 +46,7 @@ similarly, take any number of elements that would be found in their context
 traditionally. For instance, anything valid inside of a namespace,
 is valid inside of a namespace fragment.
 
-Currently we have support for most forms of namespace, and class fragments.
+Currently we have support for namespace, class, enum, and block fragments.
 
 ### Namespace Fragment
 
@@ -80,6 +80,25 @@ As with a normal class, the choice between class and struct controls only
 the default access level of the contents. That's to say things injected
 from a class fragment will implicitly have private access, and things injected
 from a struct fragment will implicitly have public access.
+
+### Enum Fragment
+
+An enum fragment can be declared as follows, with or without a name:
+```
+__fragment enum {
+};
+
+__fragment enum E {
+};
+```
+
+### Block Fragment
+
+A block fragment can be declared as follows, and never has a name:
+```
+__fragment {
+};
+```
 
 ## Injection
 
@@ -785,6 +804,74 @@ logic. Once sufficient time has passed and all code has been adapted to the new
 pattern, we simply change `legacy_model` to `model`, and all the legacy
 generation is removed, with no binary incompatibilities introduced.
 
+## Parameter Injection
+
+Sometimes it becomes useful to be able to clone parameters from one function,
+into another. For example, if we wanted to create a metafunction for integration
+into a simple timings system, we can do that using parameter injection.
+
+Let's say our existing code looks as follows:
+```
+class bar {
+  void foo(int a, int b, int c) {
+    ...
+  }
+
+  ...
+};
+```
+
+We want to rework this code to integrate with our timings system:
+```
+class bar {
+  void foo(int a, int b, int c) {
+    begin_timing("bar::foo");
+    ...
+    end_timing("bar::foo");
+  }
+
+  ...
+};
+```
+
+We can write a meta function, and make bar a metaclass, so that we can
+change this transformation from a change that's potentially an impractical
+number of lines, to a single line change.
+
+Said meta function could look similar to the following -- though this is
+notably oversimplified for demonstration purposes, and an implementation
+that could truly handle any class would be more complex:
+```
+consteval void timings(meta::info source) {
+  for (meta::info member : meta::range(source)) {
+    if (meta::is_member_function(member)) {
+      meta::info member_copy = member;
+      meta::make_private(member_copy);
+      meta::set_name(member_copy, __concatenate(meta::name_of(member), "_impl"));
+      -> member_copy;
+
+      meta::range params(member);
+      -> __fragment {
+        void unqualid(meta::name_of(member))(-> params) {
+          begin_timing(__concatenate(meta::name_of(source), meta::name_of(member)));
+          unqualid(meta::name_of(member), "_impl")(unqualid(... params));
+          end_timing(__concatenate(meta::name_of(source), meta::name_of(member)));
+        }
+      };
+      continue;
+    }
+
+    -> member;
+  }
+}
+```
+
+This makes use of both parameter injection, and variadic unqualid to call out
+to the original implementation forwarding all arguments, while wrapping
+the function with the timings system.
+
+This meta function could then be applied to any compatible exisiting class.
+
 ## Fragment Requirements
 
 While writing fragments, you sometimes want to depend on a named entity
@@ -802,7 +889,7 @@ this declaration is injected.
 
 Prior to injection, inside the fragment preceding the required type declaration,
 `identifier` is a dependent type. At the point of injection the `type-name` is
-looked up. If a corresponding type is found, it's then substituted for all 
+looked up. If a corresponding type is found, it's then substituted for all
 corresponding dependent types.
 
 With this system, you can refer to a type that isn't fully defined yet,
@@ -828,142 +915,154 @@ int return_num() {
 ```
 
 ### Required Declarators
-You can also require an unqualifier declarator in the top-level of a fragment.
 
-Required declarators in a statement or namespace injection will require any
-regular declarator that can be looked up. Required declarator in a class
-injection will find a member of the injectee class that was declared before
-the point of requirement.
-
-For example,
+Required declarators allow you to find declarations that have yet to be
+declared, and are specified with the syntax:
 ```
-constexpr -> __fragment {
-  requires int x;
-  x = 10;
-}
-
-int x;
+requires decl-specifier-seq declarator;
 ```
 
-```
-struct example {
-  void foo() {}
+Where `declarator` is any valid C++ `declarator`, and `decl-specifier-seq`
+is a `decl-specifier-seq` of specifiers required to be on the declaration.
+This means that required declarations will only find declarations where
+both the declarator and the its specifiers match.
 
-  constexpr -> __fragment struct {
-    requires void foo();
-  };
-};
+As an example, consider the following three cases:
 ```
+constexpr int foo();
 
-Note that in the case of non-class injections, we can declare the required decl after
-we've required it, as the true lookup does not happen until injection time.
-
-It is important to remember that the qualified types of the requirement and the
-requiree must match /exactly,/ down to constexpr-ness or reference-ness. In the
-case below, we list some possible mistakes that can be made.
-```
-constexpr int x;
-consteval -> __fragment {
-  requires int x; // ERROR: required type `int` does not match `constexpr int`
+consteval -> __fragment namespace {
+  requires constexpr int foo();
 };
 ```
 
 ```
-void f(int &x) {
-  consteval -> __fragment {
-    requires int x; // ERROR: required type `int` does not match `int&`
-  };
-}
-```
+int foo();
 
-#### Required Variables and Functions
-In a non-class context, we can require regular variable and function
-declarators.
-
-Variables are a rather intuitive case and were explained above. Functions, if
-overloaded, require more thought. Remember that every overload must be
-/individually/ required, and take great care when involving default arguments.
-
-The overload that is selected follows the same argument-dependent lookup rules
-as do overloaded function calls. 
-
-```
-__fragment {
-  requires void f();
+consteval -> __fragment namespace {
+  requires constexpr int foo();
 };
+```
 
+```
+int foo();
+
+consteval -> __fragment namespace {
+  requires int& foo();
+};
+```
+
+In the first case, the required declarator will be resolved successfully,
+as both the declarator, and its specifies match.
+
+In the second case, the required declarator will not be resolved successfully,
+as the specifiers, do not match. In particular, the required declaration
+is constexpr, but the found declaration is not.
+
+In the third case, the required declarator will not be resolved successfully,
+as the return type of the declarator does not match the return type of
+the found declaration.
+
+#### Requiring Functions
+
+It's important to note that, a required declarator can only ever resolve to
+one declaration. Functions in C++ however, can be overloaded, resulting in
+multiple candidates. Required declarators use argument dependent lookup,
+to resolve these candidates and select a single function.
+
+Take the following example:
+```
 void f() {}
 void f(int a) {}
+
+consteval -> __fragment namespace {
+  requires void f();
+};
 ```
 
-As you may intuit, the f() with no parameters is required here. If we want
-to use both functions in our fragment, we will need to require them both.
+In this example, the function `f`'s overload with no parameters will be used,
+and the `f` overload which accepts an `int` argument shall be ignored.
 
+If we want to require both, we must require both explicitly, as follows:
 ```
-__fragment {
+void f() {}
+void f(int a) {}
+
+consteval -> __fragment namespace {
   requires void f();
   requires void f(int a);
-  f();
-  f(29);
 };
 ```
 
-As mentioned above, we can use shorthand with default arguments as well.
+Additionally, as argument dependent lookup is applied, a required declarator
+with no arugments can find a declaration which accepts multiple arguments,
+as demonstrated in the following example:
 ```
-__fragment {
-  requires void f();
-  f();
+int f(int a = 0, int b = 0) {}
+
+consteval -> __fragment namespace {
+  requires int f();
 };
-
-void f(int a = 0; int b = 0) {}
 ```
 
-Here we will be requiring and calling f(int, int). Currently, we are only able
-to call the function with the arguments we required. Thus, if we want to use the
-`a` parameter, we'll have to require it as below.
+It's important to note, however, this does not allow you to call the required
+function `f` with more arguments than you required. As an example, consider
+the following:
 ```
-__fragment {
-  requires void f(int a);
-  f();
-  f(20);
-  f(20, 40); // ERROR: use of undeclared function.
+int f(int a = 0, int b = 0) {}
+
+consteval -> __fragment namespace {
+  requires int f();
+
+  int result = f(1);
 };
-
-void f(int a = 0; int b = 0) {}
 ```
 
-#### Required Methods and Fields
-Required methods and fields follow the same general rules as normal functions
-and variables, but lookup is restricted to within the class and its bases. As
-such, any required declarator in a class fragment will be requiring a member of
-that class.
+This would result in an error, as the required `f` used inside of the fragment
+does not take any arguments, despite the found declaration accepting up to
+two arguments.
 
-Keep in mind the access specifier of what you are requiring! A private member
-of a publicly inherited class will not be circumvented here.
+#### Namespace and Block Fragments
 
-Since we will often be declaring methods in this context, it is noteworthy here
-that the required declaration must be declared in a fragment, not within a lower
-declaration inside the fragment.
+When a required declarator inside of a namespace, or block fragment
+is injected, it can find any declarator that can be looked up.
 
-Below is a trivial example.
+As an example, consider the following:
 ```
-int x;
+int foo();
 
-struct S {
-  void foo() {}
-  void foo(int a) {}
-  consteval -> __fragment struct {
-    requires void foo(int a);
-    void new_function() {
-      foo(42);
-      requires void foo(); // ERROR: invalid context
-    }
+class bar {
+  int get_foo() {
+    consteval -> __fragment {
+      requires int foo();
+      return foo();
+    };
+  }
+};
+```
 
-    requires int x; // ERROR: `int x` not found.
+This will resolved successfully to the declaration of `foo` in global scope.
+
+#### Class Fragments
+
+Unlike with namespace and block fragments, a required declarator inside of a
+class fragment can only find members of the class its injected into -- as well
+as said class's respective bases.
+
+Consider the following:
+```
+int foo();
+
+class bar {
+  consteval -> __fragment class {
+    requires int foo();
   };
 };
-
 ```
+
+In contrast to the example given for namespace and block fragment lookup,
+this will fail, as it is not allowed to look outside of the class, and
+find the declaration of `foo` in global scope.
 
 ## Injection into Alternative Contexts
 
