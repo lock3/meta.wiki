@@ -653,14 +653,16 @@ public:
 
 
 You can see a few minor but significant changes. It's no longer possible
-to apply the metafunction to the wrong class, as the metafunction is part
-of the class declaration itself.
+to apply the meta program to the wrong class, as the meta program is specified
+as part of the class declaration itself.
 
 Additionally, there is no longer the need for a metaprogram declaration
 in the class definition. Instead, the metaclass is specified in the
-declaration via `class(meta-function-name)`. This eliminates the
-possibility of having our metafunction accidentally inject itself
-resulting in an infinite loop.
+declaration via `class(metafunction-name)` where `metafunction-name` is the
+name of a `constexpr` compatible function, that when used to form a metaclass,
+we call a `metafunction`. This `metafunction` eliminates the possibility
+of having our metafunction accidentally inject itself resulting
+in an infinite loop.
 
 An arguable simplicity is also introduced, as additionally, the only
 members that will remain in the class, are specifically the members you
@@ -803,6 +805,33 @@ This puts us in a great situation going forward, as we can deprecate the legacy
 logic. Once sufficient time has passed and all code has been adapted to the new
 pattern, we simply change `legacy_model` to `model`, and all the legacy
 generation is removed, with no binary incompatibilities introduced.
+
+## Type Transformers
+
+Type transformers provide a facility very similar to metaclasses, like,
+a metaclass, they form a metaclass via a metafunction, however, unlike
+a metaclass, both the source class, and the metaclass will coexist.
+
+Type transformers have the following syntax:
+```
+using class identifier-name as metafunction-name(type-reflection);
+```
+
+The `identifier-name` is the name of the new metaclass type you're generating.
+The `metafunction-name` similar to the case with metaclasses is the name of
+the metafunction that will be used to generate the metaclass, and the
+`type-reflection` is a reflection of the class type which you want to use
+as a source.
+
+Type transformers are particularly useful when you want to transform an existing
+class that you don't have the ability to modify. For example, perhaps you want
+to use a third party library, but the third party library uses an unfavorable
+coding sytle.
+
+Using a type transformer, you could write a wrapper class that could be
+used in your code base, with minimal maintence burden, while at the same time,
+via implicit conversion operators, would be interoperable with the library's
+existing functions.
 
 ## Parameter Injection
 
