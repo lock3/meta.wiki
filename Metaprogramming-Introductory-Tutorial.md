@@ -826,10 +826,10 @@ as a source.
 Type transformers are particularly useful when you want to transform an existing
 class that you don't have the ability to modify. For example, perhaps you want
 to use a third party library, but the third party library uses an unfavorable
-coding sytle.
+coding style.
 
 Using a type transformer, you could write a wrapper class that could be
-used in your code base, with minimal maintence burden, while at the same time,
+used in your code base, with minimal maintenance burden, while at the same time,
 via implicit conversion operators, would be interoperable with the library's
 existing functions.
 
