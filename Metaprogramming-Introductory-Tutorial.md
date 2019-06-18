@@ -34,6 +34,11 @@ All complete examples unless otherwise specified are assumed to begin with:
 using namespace std::experimental;
 ```
 
+Additionally, it is assumed that all examples are compiled with the compiler flags:
+```
+-std=c++2a -freflection
+```
+
 ## Fragments
 
 A fragment can be thought of a snippet of "template code" in that, it's
