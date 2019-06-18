@@ -36,6 +36,11 @@ All complete examples unless otherwise specified are assumed to begin with:
 using namespace std::experimental;
 ```
 
+Additionally, it is assumed that all examples are compiled with the compiler flags:
+```
+-std=c++2a -freflection
+```
+
 ## Reifiers
 
 We provide a number of operators for reification. Reification can be thought
