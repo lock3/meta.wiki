@@ -876,14 +876,14 @@ notably oversimplified for demonstration purposes, and an implementation
 that could truly handle any class would be more complex:
 ```
 consteval void timings(meta::info source) {
-  for (meta::info member : meta::range(source)) {
+  for (meta::info member : meta::member_range(source)) {
     if (meta::is_member_function(member)) {
       meta::info member_copy = member;
       meta::make_private(member_copy);
       meta::set_name(member_copy, __concatenate(meta::name_of(member), "_impl"));
       -> member_copy;
 
-      meta::range params(member);
+      meta::param_range params(member);
       -> __fragment {
         void unqualid(meta::name_of(member))(-> params) {
           begin_timing(__concatenate(meta::name_of(source), meta::name_of(member)));
