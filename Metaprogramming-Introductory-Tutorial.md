@@ -323,7 +323,7 @@ namespace a {
 
 namespace b {
   consteval {
-    meta::range namespace_a_range(reflexpr(a));
+    meta::member_range namespace_a_range(reflexpr(a));
     for (meta::info element : namespace_a_range) {
       if (!meta::is_function(element))
         continue;
@@ -570,9 +570,8 @@ consteval void gen_member(meta::info member) {
 }
 
 consteval void gen_members(meta::info clazz) {
-  for (meta::info member : meta::range(clazz)) {
-    if (meta::is_data_member(member))
-      gen_member(member);
+  for (meta::info member : meta::data_member_range(clazz)) {
+    gen_member(member);
   }
 }
 
@@ -602,7 +601,7 @@ sake, we updated `gen_members` to have an else case that simply
 injects the member:
 ```
 consteval void gen_members(meta::info clazz) {
-  for (meta::info member : meta::range(clazz)) {
+  for (meta::info member : meta::member_range(clazz)) {
     if (meta::is_data_member(member))
       gen_member(member);
     else
@@ -638,7 +637,7 @@ consteval void gen_member(meta::info member) {
 }
 
 consteval void model(meta::info clazz) {
-  for (meta::info member : meta::range(clazz)) {
+  for (meta::info member : meta::member_range(clazz)) {
     -> member;
 
     if (meta::is_data_member(member))
@@ -751,7 +750,7 @@ consteval void gen_legacy_member(meta::info member) {
 }
 
 consteval void legacy_model(meta::info clazz) {
-  for (meta::info member : meta::range(clazz)) {
+  for (meta::info member : meta::member_range(clazz)) {
     if (meta::is_data_member(member)) {
       gen_legacy_member(member);
       continue;
@@ -793,7 +792,7 @@ consteval void gen_modern_members_for_legacy_member(meta::info member) {
 Then to use it, we change our `legacy_model` metafunction slightly:
 ```
 consteval void legacy_model(meta::info clazz) {
-  for (meta::info member : meta::range(clazz)) {
+  for (meta::info member : meta::member_range(clazz)) {
     if (meta::is_data_member(member)) {
       gen_legacy_member(member);
       // Call to our new function, so that we generate compatible modern members
