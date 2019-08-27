@@ -103,7 +103,7 @@ Initial build instructions:
 
 1. Make sure you have installed
    - Visual Studio 2015 or higher
-   - Git. Get it at: https://git-scm.com/
+   - Git. Get it at: https://git-scm.com/downloads
    - CMake 3.12 or higher. Get it at: https://cmake.org/download/
    - Note also that Python is needed for running the test suite. Get it at: http://www.python.org/download
    - GnuWin32 tools The Clang and LLVM test suite use various GNU core utilities, such as grep, sed, and find.
