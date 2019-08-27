@@ -9,6 +9,10 @@ We currently have scripts for the following platforms with their
 own instructions to get you up and running faster:
 
 - [Windows](https://gist.github.com/DarkArc/c0ce7cdec1d293488ee755974f5813da)
+  Note: Unlike the manual instructions for Windows below, this creates a release
+  build, and is only supported for the `feature/metaprogramming` branch. It is
+  however, still recommended as this is the easiest way to experiment with the
+  complete reflection and metaprogramming compiler.
 
 ## Manual Instructions (Recommended: Unix)
 
