@@ -136,7 +136,6 @@ Initial build instructions:
   - `cmake -G "Visual Studio 15 2017" -A x64 -Thost=x64 -DLLVM_TARGETS_TO_BUILD="X86" ..\llvm`
   - `cmake --build . --target ALL_BUILD --config Debug`
   - This builds both LLVM and Clang for debug mode.
-  - Note: For subsequent Clang development, you can just run make clang.
 
 Update instructions:
 
