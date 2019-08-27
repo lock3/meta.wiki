@@ -9,6 +9,11 @@
 - [Metaprogramming Introductory Tutorial](Metaprogramming-Introductory-Tutorial)
 - [Contexts for Variadic Reifiers](Variadic-Reification)
 
+## Library Documentation
+
+- [Reflection Library](LibDocs/Reflection-Library.pdf)
+- [Metaprogramming Extensions](LibDocs/Metaprogramming-Extensions.pdf)
+
 ## Implementation Information
 
 - [Library Implementation Details](Library-Implementation-Details)
