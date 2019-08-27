@@ -1,6 +1,7 @@
 ## Development & Compilation Resources
 
-- [Upstream Tracking](upstream-tracking)
+- [Build Instructions](Build-Instructions)
+- [Upstream Tracking](Upstream-Tracking)
 
 ## Tutorials
 
