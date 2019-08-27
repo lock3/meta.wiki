@@ -77,12 +77,13 @@ Update instructions:
    - `cd llvm`
    - `get fetch`
    - `get reset --hard <llvm core commit>`
-2. Update clang
-   - `cd clang`
-   - `git pull`
    - `cd ..`
+2. Update clang
+   - `cd llvm/tools/clang`
+   - `git pull`
+   - `cd ../../..`
 3. Update libcxx and its abi
-   - `cd projects`
+   - `cd llvm/projects`
    - `cd libcxx`
       - `git fetch`
       - `git reset --hard <libcxx commit>`
@@ -150,11 +151,11 @@ Update instructions:
    - `get fetch`
    - `get reset --hard <llvm core commit>`
 2. Update clang
-   - `cd clang`
+   - `cd llvm\tools\clang`
    - `git pull`
-   - `cd ..`
+   - `cd ..\..\..`
 3. Update libcxx and its abi
-   - `cd projects`
+   - `cd llvm\projects`
    - `cd libcxx`
       - `git fetch`
       - `git reset --hard <libcxx commit>`
