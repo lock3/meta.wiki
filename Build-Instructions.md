@@ -103,14 +103,14 @@ Initial build instructions:
 
 1. Make sure you have installed
    - Visual Studio 2015 or higher
-   - Git. Get it from: https://git-scm.com/
-   - CMake 3.12 or higher. Get it from: https://cmake.org/download/
+   - Git. Get it at: https://git-scm.com/
+   - CMake 3.12 or higher. Get it at: https://cmake.org/download/
    - Note also that Python is needed for running the test suite. Get it at: http://www.python.org/download
    - GnuWin32 tools The Clang and LLVM test suite use various GNU core utilities, such as grep, sed, and find.
      The gnuwin32 packages are the oldest and most well-tested way to get these tools.
      However, the MSys utilities provided by git for Windows have been known to work.
      Cygwin has worked in the past, but is not well tested. If you don't already have the
-     core utilies from some other source, get gnuwin32 from http://getgnuwin32.sourceforge.net/.
+     core utilies from some other source, get gnuwin32 at http://getgnuwin32.sourceforge.net/.
 2. Clone llvm
    - Change directory to where you want the llvm directory placed.
    - `git clone https://github.com/llvm-mirror/llvm.git`
