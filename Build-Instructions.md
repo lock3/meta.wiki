@@ -169,3 +169,31 @@ Update instructions:
 4. Build llvm and clang
    - `cd build`
    - `cmake --build . --target ALL_BUILD --config Debug`
+
+## Troubleshooting
+
+### C Headers not found - Mac OS
+
+Due to a recent update, even with everything correctly installed, finding
+the system's C headers can be problematic. To resolve this we recommend
+adding the following to your `.bash_profile` or `.zprofile` depending
+on your shell:
+
+```
+export CFLAGS="-I/usr/local/include -I$(xcrun --show-sdk-path)/usr/include"
+```
+
+This will allow the C header path to be found "dynamically" based off
+information provided by `xcrun`, and it is the most stable solution we've found.
+
+Additionally, if using the built compiler you may benefit from a wrapper script
+in your build directory to run the compiler (`run_clang.sh`):
+
+```
+#!/bin/sh
+./bin/clang++ -I/usr/local/include -I$(xcrun --show-sdk-path)/usr/include $@
+```
+
+You can then use `./run_clang.sh scratch.cpp` in place of the usual
+`./bin/clang++ scratch.cpp`. This allows the built compiler to find the C headers
+in the same way the CFLAGS environment variable works.
