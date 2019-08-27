@@ -159,7 +159,7 @@ Update instructions:
     - `git fetch`
     - `git reset --hard <libcxxabi commit>`
     - `cd ..`
-  - `cd ../..`
+  - `cd ..\..`
 4. Build llvm and clang
   - `cd build`
   - `cmake --build . --target ALL_BUILD --config Debug`
