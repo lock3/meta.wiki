@@ -345,29 +345,17 @@ consteval const char* generate_table_sql(meta::info clazz) {
 ```
 
 The next thing we'll need to do is iterate over the class members
-using reflection. This task can be accomplished using `meta::range`.
+using reflection. This task can be accomplished using `meta::data_member_range`.
+This range in particular is specialized to only return data members.
+This is one of many range types that can be found in
+our [library documentation](LibDocs/Reflection-Library.pdf).
 ```
 consteval const char* generate_table_sql(meta::info clazz) {
   const char *table_name = meta::name_of(clazz);
-  for (meta::info member : meta::range(clazz)) {
+  for (meta::info member : meta::data_member_range(clazz)) {
     ...
   }
 }
-```
-
-We're not done yet however, as we need to ensure we're not generating
-SQL for anything but data members. We can fix this with a simple check:
-```
-consteval const char* generate_table_sql(meta::info clazz) {
-  const char *table_name = meta::name_of(clazz);
-  for (meta::info member : meta::range(clazz)) {
-    if (!meta::is_data_member(member))
-      continue;
-
-    ...
-  }
-}
-
 ```
 
 ### Generating Columns
@@ -436,10 +424,7 @@ consteval const char* generate_column_sql(meta::info data_member) {
 
 consteval const char* generate_table_sql(meta::info clazz) {
   const char *table_name = meta::name_of(clazz);
-  for (meta::info member : meta::range(clazz)) {
-    if (!meta::is_data_member(member))
-      continue;
-
+  for (meta::info member : meta::data_member_range(clazz)) {
     generate_column_sql(member);
   }
 }
@@ -470,10 +455,7 @@ consteval const char* generate_table_sql(meta::info clazz) {
 
   const char *table_sql = __concatenate("CREATE TABLE ", table_name, "(");
   bool first_seen = false;
-  for (meta::info member : meta::range(clazz)) {
-    if (!meta::is_data_member(member))
-      continue;
-
+  for (meta::info member : meta::data_member_range(clazz)) {
     if (first_seen)
       table_sql = __concatenate(table_sql, ", ");
 
