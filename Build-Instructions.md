@@ -150,6 +150,7 @@ Update instructions:
    - `cd llvm`
    - `get fetch`
    - `get reset --hard <llvm core commit>`
+   - `cd ..`
 2. Update clang
    - `cd llvm\tools\clang`
    - `git pull`
