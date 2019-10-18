@@ -36,10 +36,10 @@ These branches are considered relatively stable -- as stable as branches of an e
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
-| llvm core    | d2b54b2dcfd2b61ee4b71195a96b5912064df3a9 |
-| clang        | faa9d11b755b3e108b0bb2811f821fe3b6da8499 |
-| libcxx       | d6842df3f72987e90e30b759d4d4dee86cc40d08 |
-| libcxxabi    | 5b813d65ca5eef17f382134042c6b27ab41bc166 |
+| llvm core    | 9a6583f43fa75305764c93648ad1395c733f1710 |
+| clang        | 52b7de162365a8053201ad1c63342d7fe5dd4e16 |
+| libcxx       | 437d5a5dcfa1fd87260622d0041bea91ba636754 |
+| libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
 
 Last Updated: 6/1/2019
 
@@ -47,10 +47,10 @@ Last Updated: 6/1/2019
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
-| llvm core    | d2b54b2dcfd2b61ee4b71195a96b5912064df3a9 |
-| clang        | faa9d11b755b3e108b0bb2811f821fe3b6da8499 |
-| libcxx       | d6842df3f72987e90e30b759d4d4dee86cc40d08 |
-| libcxxabi    | 5b813d65ca5eef17f382134042c6b27ab41bc166 |
+| llvm core    | 9a6583f43fa75305764c93648ad1395c733f1710 |
+| clang        | 52b7de162365a8053201ad1c63342d7fe5dd4e16 |
+| libcxx       | 437d5a5dcfa1fd87260622d0041bea91ba636754 |
+| libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
 
 
 Last Updated: 6/1/2019
