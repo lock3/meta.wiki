@@ -72,6 +72,50 @@ As the specific branches are created and destroyed relatively quickly, to decrea
 
 Last Updated: 6/1/2019
 
+### ans/feature/library 
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | d2b54b2dcfd2b61ee4b71195a96b5912064df3a9 |
+| clang        | faa9d11b755b3e108b0bb2811f821fe3b6da8499 |
+| libcxx       | d6842df3f72987e90e30b759d4d4dee86cc40d08 |
+| libcxxabi    | 5b813d65ca5eef17f382134042c6b27ab41bc166 |
+
+Last Updated: 6/1/2019
+
+### feature/sdg/expansion-update  
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | d2b54b2dcfd2b61ee4b71195a96b5912064df3a9 |
+| clang        | faa9d11b755b3e108b0bb2811f821fe3b6da8499 |
+| libcxx       | d6842df3f72987e90e30b759d4d4dee86cc40d08 |
+| libcxxabi    | 5b813d65ca5eef17f382134042c6b27ab41bc166 |
+
+Last Updated: 6/1/2019
+
+### feature/sdg/traits-lib  
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | d2b54b2dcfd2b61ee4b71195a96b5912064df3a9 |
+| clang        | faa9d11b755b3e108b0bb2811f821fe3b6da8499 |
+| libcxx       | d6842df3f72987e90e30b759d4d4dee86cc40d08 |
+| libcxxabi    | 5b813d65ca5eef17f382134042c6b27ab41bc166 |
+
+Last Updated: 6/1/2019
+
+### feature/sdg/required-auto 
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | d2b54b2dcfd2b61ee4b71195a96b5912064df3a9 |
+| clang        | faa9d11b755b3e108b0bb2811f821fe3b6da8499 |
+| libcxx       | d6842df3f72987e90e30b759d4d4dee86cc40d08 |
+| libcxxabi    | 5b813d65ca5eef17f382134042c6b27ab41bc166 |
+
+Last Updated: 6/1/2019
+
 ### required-ovl 
 
 | LLVM Product | Commit                                   |
