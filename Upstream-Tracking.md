@@ -41,7 +41,7 @@ These branches are considered relatively stable -- as stable as branches of an e
 | libcxx       | 437d5a5dcfa1fd87260622d0041bea91ba636754 |
 | libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
 
-Last Updated: 6/1/2019
+Last Updated: 10/18/2019
 
 ### feature/metaprogramming
 
@@ -53,7 +53,7 @@ Last Updated: 6/1/2019
 | libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
 
 
-Last Updated: 6/1/2019
+Last Updated: 10/18/2019
 
 ## Dev Branches
 
