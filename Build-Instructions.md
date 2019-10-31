@@ -8,7 +8,7 @@ follows the old llvm build instructions.
 We currently have scripts for the following platforms with their
 own instructions to get you up and running faster:
 
-- [Windows](https://gist.github.com/DarkArc/c0ce7cdec1d293488ee755974f5813da)
+- [Windows](https://gist.github.com/DarkArc/1005d952d14e424cb6b987ab56da4cf3)
 
   Note: Unlike the manual instructions for Windows below, this creates a release
   build, and is only supported for the `feature/metaprogramming` branch. It is
@@ -20,15 +20,6 @@ own instructions to get you up and running faster:
 If you prefer manual instructions, or we do not have a script
 for your platform, please use one of the following guides.
 
-Regardless of your platform, you'll need to reference
-[Upstream Tracking](Upstream-Tracking) to find the matching revisions
-for the branch you want to build.
-
-For instance, if you're interested in building `feature/reflect` you'll
-reference [this table](Upstream-Tracking#featurereflect). Similarly,
-if you're interested in building `feature/metaprogramming` you'll
-reference [this table](Upstream-Tracking#featuremetaprogramming).
-
 ### Unix
 
 Initial build instructions:
@@ -37,63 +28,28 @@ Initial build instructions:
    - See [Getting Started with the LLVM System - Requirements](http://llvm.org/docs/GettingStarted.html#requirements).
    - Standard build process uses CMake. Get it at: http://www.cmake.org/download
    - Note also that Python is needed for running the test suite. Get it at: http://www.python.org/download
-2. Clone llvm
+2. Clone the project
    - Change directory to where you want the llvm directory placed.
-   - `git clone https://github.com/llvm-mirror/llvm.git`
-      - `cd llvm`
-      - Using the before mentioned table as refernce, `git reset --hard <llvm core commit>`.
-      - `cd ..`
-3. Clone clang
-   - `cd llvm/tools`
-   - `git clone https://gitlab.com/lock3/clang.git`
+   - `git clone https://gitlab.com/lock3/clang.git llvm-project`
    - If interested in a branch other than `feature/reflect`:
-      - `cd clang`
+      - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
-   - `cd ../..`
-4. Clone libcxx and its abi
-   - `cd llvm/projects`
-   - `git clone https://github.com/llvm-mirror/libcxx.git`
-      - `cd libcxx`
-      - `git reset --hard <libcxx commit>`
-      - `cd ..`
-   - `git clone https://github.com/llvm-mirror/libcxxabi.git`
-      - `cd libcxxabi`
-      - `git reset --hard <libcxxabi commit>`
-      - `cd ..`
-   - `cd ../..`
-5. Build llvm and clang
+3. Build llvm and clang
    - `mkdir build` (in-tree build is not supported)
    - `cd build`
-   - `cmake -G "Unix Makefiles" ../llvm`
+   - `cmake -DLLVM_ENABLE_PROJECTS=clang -G "Unix Makefiles" ../llvm-project/llvm`
    - `make -j`
    - This builds both LLVM and Clang for debug mode.
    - Note: For subsequent Clang development, you can just run make clang.
 
 Update instructions:
 
-1. Update llvm
-   - Change directory to where you placed llvm.
-   - `cd llvm`
-   - `get fetch`
-   - `get reset --hard <llvm core commit>`
-   - `cd ..`
-2. Update clang
-   - `cd llvm/tools/clang`
+1. Update the project
+   - `cd llvm-project`
    - `git pull`
-   - `cd ../../..`
-3. Update libcxx and its abi
-   - `cd llvm/projects`
-   - `cd libcxx`
-      - `git fetch`
-      - `git reset --hard <libcxx commit>`
-      - `cd ..`
-   - `cd libcxxabi`
-      - `git fetch`
-      - `git reset --hard <libcxxabi commit>`
-      - `cd ..`
-   - `cd ../..`
-4. Build llvm and clang
+   - `cd ..`
+2. Build llvm and clang
    - `cd build`
    - `make -j`
 
@@ -111,32 +67,13 @@ Initial build instructions:
      However, the MSys utilities provided by git for Windows have been known to work.
      Cygwin has worked in the past, but is not well tested. If you don't already have the
      core utilies from some other source, get gnuwin32 at http://getgnuwin32.sourceforge.net/.
-2. Clone llvm
-   - Change directory to where you want the llvm directory placed.
-   - `git clone https://github.com/llvm-mirror/llvm.git`
-      - `cd llvm`
-      - Using the before mentioned table as refernce, `git reset --hard <llvm core commit>`.
-      - `cd ..`
-3. Clone clang
-   - `cd llvm\tools`
-   - `git clone https://gitlab.com/lock3/clang.git`
+2. Clone the project
+   - `git clone https://gitlab.com/lock3/clang.git llvm-project`
    - If interested in a branch other than `feature/reflect`:
-      - `cd clang`
+      - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
-   - `cd ..\..`
-4. Clone libcxx and its abi
-   - `cd llvm\projects`
-   - `git clone https://github.com/llvm-mirror/libcxx.git`
-      - `cd libcxx`
-      - `git reset --hard <libcxx commit>`
-      - `cd ..`
-   - `git clone https://github.com/llvm-mirror/libcxxabi.git`
-      - `cd libcxxabi`
-      - `git reset --hard <libcxxabi commit>`
-      - `cd ..`
-   - `cd ..\..`
-5. Build llvm and clang
+3. Build llvm and clang
    - `md build` (in-tree build is not supported)
    - `cd build`
    - `cmake -G "Visual Studio 15 2017" -A x64 -Thost=x64 -DLLVM_TARGETS_TO_BUILD="X86" ..\llvm`
@@ -145,28 +82,11 @@ Initial build instructions:
 
 Update instructions:
 
-1. Update llvm
-   - Change directory to where you placed llvm.
-   - `cd llvm`
-   - `get fetch`
-   - `get reset --hard <llvm core commit>`
-   - `cd ..`
-2. Update clang
-   - `cd llvm\tools\clang`
+1. Update clang
+   - `cd llvm-project`
    - `git pull`
-   - `cd ..\..\..`
-3. Update libcxx and its abi
-   - `cd llvm\projects`
-   - `cd libcxx`
-      - `git fetch`
-      - `git reset --hard <libcxx commit>`
-      - `cd ..`
-   - `cd libcxxabi`
-      - `git fetch`
-      - `git reset --hard <libcxxabi commit>`
-      - `cd ..`
-   - `cd ..\..`
-4. Build llvm and clang
+   - `cd ..`
+2. Build llvm and clang
    - `cd build`
    - `cmake --build . --target ALL_BUILD --config Debug`
 

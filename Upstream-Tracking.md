@@ -1,4 +1,5 @@
-This page exists to give a high level overview of branch state, and reference to specific revision numbers to build against.
+This page exists to give a high level overview of branch state,
+and to provide commits for building legacy branches.
 
 ### llvm core
 
@@ -30,38 +31,43 @@ The last date the branch was synchronized with upstream.
 
 ## "Stable" Branches
 
-These branches are considered relatively stable -- as stable as branches of an experimental compiler can be. If you're looking to test, or experiment with the compiler, these are the branches you should be looking at.
+These branches are considered relatively stable -- as stable as branches
+of an experimental compiler can be. If you're looking to test, or
+experiment with the compiler, these are the branches you should be looking at.
 
 ### feature/reflect
 
-| LLVM Product | Commit                                   |
-| ------------ | ---------------------------------------- |
-| llvm core    | 9a6583f43fa75305764c93648ad1395c733f1710 |
-| clang        | 52b7de162365a8053201ad1c63342d7fe5dd4e16 |
-| libcxx       | 437d5a5dcfa1fd87260622d0041bea91ba636754 |
-| libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
+Upstream Commit: `e8752a9d1bcf7f68397d59cfe42eb304945dceec`
 
 Last Updated: 10/18/2019
 
 ### feature/metaprogramming
 
-| LLVM Product | Commit                                   |
-| ------------ | ---------------------------------------- |
-| llvm core    | 9a6583f43fa75305764c93648ad1395c733f1710 |
-| clang        | 52b7de162365a8053201ad1c63342d7fe5dd4e16 |
-| libcxx       | 437d5a5dcfa1fd87260622d0041bea91ba636754 |
-| libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
-
+Upstream Commit: `e8752a9d1bcf7f68397d59cfe42eb304945dceec`
 
 Last Updated: 10/18/2019
 
 ## Dev Branches
 
-These branches are temporary for specific feature, or bug fix development, and as such may have failures for large portions of the test suite.
+These branches are temporary for specific feature, or bug fix development,
+and as such may have failures for large portions of the test suite.
 
-### Generic 
+### Generic
 
-As the specific branches are created and destroyed relatively quickly, to decrease the maintenance burden, and inaccuracies on this page, unless the branch is specifically listed, it should be built against the following revisions:
+As the specific branches are created and destroyed relatively quickly,
+to decrease the maintenance burden, and inaccuracies on this page,
+unless the branch is specifically listed, it is assumed to be based off of:
+
+Upstream Commit: `e8752a9d1bcf7f68397d59cfe42eb304945dceec`
+
+Last Updated: 10/18/2019
+
+## Legacy Branches
+
+These branches exists primarily for archival purposes,
+and provide commits, and thereby context, prior to the mono-repo translation.
+
+### old/feature/reflect
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -72,7 +78,18 @@ As the specific branches are created and destroyed relatively quickly, to decrea
 
 Last Updated: 10/18/2019
 
-### ans/feature/library 
+### old/feature/metaprogramming
+
+| LLVM Product | Commit                                   |
+| ------------ | ---------------------------------------- |
+| llvm core    | 9a6583f43fa75305764c93648ad1395c733f1710 |
+| clang        | 52b7de162365a8053201ad1c63342d7fe5dd4e16 |
+| libcxx       | 437d5a5dcfa1fd87260622d0041bea91ba636754 |
+| libcxxabi    | d8437551e708ba08a5fa8b3b098c2fe877f9a907 |
+
+Last Updated: 10/18/2019
+
+### ans/feature/library
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -83,7 +100,7 @@ Last Updated: 10/18/2019
 
 Last Updated: 6/1/2019
 
-### feature/sdg/expansion-update  
+### feature/sdg/expansion-update
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -94,7 +111,7 @@ Last Updated: 6/1/2019
 
 Last Updated: 6/1/2019
 
-### feature/sdg/traits-lib  
+### feature/sdg/traits-lib
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -105,7 +122,7 @@ Last Updated: 6/1/2019
 
 Last Updated: 6/1/2019
 
-### feature/sdg/required-auto 
+### feature/sdg/required-auto
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -116,7 +133,7 @@ Last Updated: 6/1/2019
 
 Last Updated: 6/1/2019
 
-### required-ovl 
+### required-ovl
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -128,7 +145,7 @@ Last Updated: 6/1/2019
 
 Last Updated: 2/7/2019
 
-### feature/sdg/required-fcn  
+### feature/sdg/required-fcn
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -140,7 +157,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### feature/sdg/required-decl   
+### feature/sdg/required-decl
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -152,7 +169,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### sdg/feature/requires    
+### sdg/feature/requires
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -164,7 +181,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### feature/sdg/required-type     
+### feature/sdg/required-type
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -176,7 +193,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### feature/sdg/using-extern      
+### feature/sdg/using-extern
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -188,7 +205,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### feature/sdg/block-frag 
+### feature/sdg/block-frag
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -200,7 +217,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### wcc/hotfix/odr  
+### wcc/hotfix/odr
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -213,7 +230,7 @@ Last Updated: 2/7/2019
 Last Updated: 2/7/2019
 
 
-### feature/sdg/expansion   
+### feature/sdg/expansion
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
@@ -225,7 +242,7 @@ Last Updated: 2/7/2019
 
 Last Updated: 2/7/2019
 
-### feature/sdg/variadic-reification    
+### feature/sdg/variadic-reification
 
 | LLVM Product | Commit                                   |
 | ------------ | ---------------------------------------- |
