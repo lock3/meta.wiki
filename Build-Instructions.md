@@ -38,7 +38,7 @@ Initial build instructions:
 3. Build llvm and clang
    - `mkdir build` (in-tree build is not supported)
    - `cd build`
-   - `cmake -DLLVM_ENABLE_PROJECTS=clang -G "Unix Makefiles" ../llvm-project/llvm`
+   - `cmake -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -G "Unix Makefiles" ../llvm-project/llvm`
    - `make -j`
    - This builds both LLVM and Clang for debug mode.
    - Note: For subsequent Clang development, you can just run make clang.
@@ -76,7 +76,7 @@ Initial build instructions:
 3. Build llvm and clang
    - `md build` (in-tree build is not supported)
    - `cd build`
-   - `cmake -G "Visual Studio 15 2017" -A x64 -Thost=x64 -DLLVM_TARGETS_TO_BUILD="X86" ..\llvm`
+   - `cmake -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -G "Visual Studio 15 2017" -A x64 -Thost=x64 -DLLVM_TARGETS_TO_BUILD="X86" ..\llvm`
    - `cmake --build . --target ALL_BUILD --config Debug`
    - This builds both LLVM and Clang for debug mode.
 
