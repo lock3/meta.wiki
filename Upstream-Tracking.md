@@ -37,13 +37,13 @@ experiment with the compiler, these are the branches you should be looking at.
 
 ### feature/reflect
 
-Upstream Commit: `e8752a9d1bcf7f68397d59cfe42eb304945dceec`
+Upstream Commit: `55de6fc0b66b943c16fa36328859c210c13c2321`
 
 Last Updated: 10/18/2019
 
 ### feature/metaprogramming
 
-Upstream Commit: `e8752a9d1bcf7f68397d59cfe42eb304945dceec`
+Upstream Commit: `55de6fc0b66b943c16fa36328859c210c13c2321`
 
 Last Updated: 10/18/2019
 
