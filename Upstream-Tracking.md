@@ -39,13 +39,13 @@ experiment with the compiler, these are the branches you should be looking at.
 
 Upstream Commit: `55de6fc0b66b943c16fa36328859c210c13c2321`
 
-Last Updated: 10/18/2019
+Last Updated: 1/9/2020
 
 ### feature/metaprogramming
 
 Upstream Commit: `55de6fc0b66b943c16fa36328859c210c13c2321`
 
-Last Updated: 10/18/2019
+Last Updated: 1/9/2020
 
 ## Dev Branches
 
