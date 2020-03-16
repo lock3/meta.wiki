@@ -72,7 +72,7 @@ Update instructions:
    - `cd ..`
 2. Build llvm and clang
    - `cd build`
-   - `ninja -jN`
+   - `ninja`
 
 ### Mac OS
 
