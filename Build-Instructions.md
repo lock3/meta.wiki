@@ -1,8 +1,3 @@
-The build process for our compiler fork is more complicated than the current
-documentation for the upstream clang compiler. For those more familiar
-with the llvm build historically, our build process more closely
-follows the old llvm build instructions.
-
 ## Scripts (Recommended: Windows)
 
 We currently have scripts for the following platforms with their
