@@ -26,7 +26,7 @@ Initial build instructions:
 2. Clone the project
    - Change directory to where you want the llvm directory placed.
    - `git clone https://gitlab.com/lock3/clang.git llvm-project`
-   - If interested in a branch other than `feature/reflect`:
+   - If interested in a [branch](https://gitlab.com/lock3/clang/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
       - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
@@ -64,7 +64,7 @@ Initial build instructions:
      core utilies from some other source, get gnuwin32 at http://getgnuwin32.sourceforge.net/.
 2. Clone the project
    - `git clone https://gitlab.com/lock3/clang.git llvm-project`
-   - If interested in a branch other than `feature/reflect`:
+   - If interested in a [branch](https://gitlab.com/lock3/clang/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
       - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
