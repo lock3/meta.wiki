@@ -52,6 +52,9 @@ number of elements that would be found in their context
 traditionally. For instance, anything valid inside of a namespace, is
 valid inside of a namespace fragment.
 
+Fragments are represented as reflection values, and as a result, have
+type `meta::info`.
+
 Currently we have support for namespace, class, enum, and block fragments.
 
 ### Namespace Fragment
@@ -957,7 +960,7 @@ it as if it were.
 
 As a simple example, consider:
 ```
-constexpr auto frag = fragment {
+constexpr meta::info frag = fragment {
   requires typename Foo;
 
   Foo x;
