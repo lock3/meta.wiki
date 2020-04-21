@@ -45,11 +45,12 @@ A fragment can be thought of a snippet of "template code" in that, it's
 code which is intended not to be executed, but to be injected, and
 transformed into executable code.
 
-All fragments support implicit capture of variables in their enclosing context
--- this allows a degree of customization to a fragment. All fragments can
-similarly, take any number of elements that would be found in their context
-traditionally. For instance, anything valid inside of a namespace,
-is valid inside of a namespace fragment.
+All fragments support explicit capture of variables in their enclosing
+context via the unquote operator -- this allows a degree of
+customization to a fragment. All fragments can similarly, take any
+number of elements that would be found in their context
+traditionally. For instance, anything valid inside of a namespace, is
+valid inside of a namespace fragment.
 
 Currently we have support for namespace, class, enum, and block fragments.
 
@@ -57,10 +58,10 @@ Currently we have support for namespace, class, enum, and block fragments.
 
 A namespace fragment can be declared as follows, with or without a name:
 ```
-__fragment namespace {
+fragment namespace {
 };
 
-__fragment namespace a {
+fragment namespace a {
 };
 ```
 
@@ -68,16 +69,16 @@ __fragment namespace a {
 
 A class fragment can be declared as follows, with or without a name:
 ```
-__fragment class {
+fragment class {
 };
 
-__fragment class a {
+fragment class a {
 };
 
-__fragment struct {
+fragment struct {
 };
 
-__fragment struct a {
+fragment struct a {
 };
 ```
 
@@ -90,10 +91,10 @@ from a struct fragment will implicitly have public access.
 
 An enum fragment can be declared as follows, with or without a name:
 ```
-__fragment enum {
+fragment enum {
 };
 
-__fragment enum E {
+fragment enum E {
 };
 ```
 
@@ -101,8 +102,32 @@ __fragment enum E {
 
 A block fragment can be declared as follows, and never has a name:
 ```
-__fragment {
+fragment {
 };
+```
+
+## The Unquote Operator
+
+The unquote operator looks like `%{}` and appears in fragments to escape
+to the enclosing context, and capture a value.
+
+A trivial example, in the following code the expression `foo + 10` will
+be parsed as if it appeared before the fragment. Then during evaluation,
+`foo + 10` will be evaluated as rvalue constant expression.
+
+```
+int foo = 10;
+fragment {
+  return %{foo + 10};
+};
+```
+
+This evaluated value (`20`) will then replace the capture `%{foo + 10}`
+when injected, as if you had instead written:
+```
+fragment {
+  return 20;
+}
 ```
 
 ## Injection
@@ -114,9 +139,9 @@ declare a global variable:
 int foo = 0;
 ```
 
-There is no way for a metaprogram to change `foo`. _However_, a metaprogram
-can reflect upon `foo`, and apply a modifier to it, allowing you to generate,
-new code _based off of_ `foo`.
+There is no way for a metaprogram to change `foo`. _However_, a
+metaprogram can reflect upon `foo`, and apply a modifier to it,
+allowing you to generate, new code _based off of_ `foo`.
 
 There are two ways to inject code. A metaprogram declaration paired with an
 injection statement, and an injection declaration.
@@ -362,7 +387,7 @@ public:
 We can do that simply using an injection declaration as follows:
 ```
 class a {
-  consteval -> __fragment class {
+  consteval -> fragment class {
   public:
     int foo() { return 0; }
   };
@@ -373,7 +398,7 @@ It's worth noting, we could also choose to implement this slightly differently
 using a struct fragment which implicitly gives public access to its members:
 ```
 class a {
-  consteval -> __fragment struct {
+  consteval -> fragment struct {
     int foo() { return 0; }
   };
 };
@@ -381,17 +406,18 @@ class a {
 
 ### Fragment Injection with Captures
 
-We can also write the previously example slightly differently using a capture.
-To do this, we will need a metaprogram declaration, paired with an
-injection statement.
+We can also write the previously example slightly differently using a
+capture. To do this, we will need a metaprogram declaration, paired
+with an injection statement. We will also need to use the the unquote
+operator to reference and captured our variable.
 
 ```
 struct a {
   consteval {
     int my_captured_return_value = 0;
 
-    -> __fragment struct {
-      int foo() { return my_captured_return_value; }
+    -> fragment struct {
+      int foo() { return %{my_captured_return_value}; }
     };
   }
 };
@@ -423,9 +449,9 @@ namespace b {
     const char* base_name = "constexpr_foo_";
 
     for (int i = 1; i <= 200; ++i) {
-      -> __fragment namespace {
-        constexpr int unqualid(base_name, i)() {
-          return i;
+      -> fragment namespace {
+        constexpr int unqualid(%{base_name}, %{i})() {
+          return %{i};
         }
       };
     }
@@ -484,9 +510,9 @@ So, we've decided to remedy this by creating a new `moveable` fragment
 using nested injection.
 
 ```
-constexpr moveable_composite_component_fragment = __fragment class {
-  consteval -> position_component_fragment;
-  consteval -> acceleration_component_fragment;
+constexpr moveable_composite_component_fragment = fragment class {
+  consteval -> %{position_component_fragment};
+  consteval -> %{acceleration_component_fragment};
 
   void adjust_velocity(...);
 };
@@ -556,15 +582,15 @@ There is a tremendous amount of boiler plate presented here.
 With tools already presented we can write a metaprogram to simplify this:
 ```
 consteval void gen_member(meta::info member) {
-  -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
-      this->unqualid(meta::name_of(member)) = unqualid(meta::name_of(member));
+  -> fragment struct {
+    void unqualid("set_", meta::name_of(%{member}))(const typename(meta::type_of(%{member}))& unqualid(meta::name_of(%{member}))) {
+      this->unqualid(meta::name_of(%{member})) = unqualid(meta::name_of(%{member}));
     }
   };
 
-  -> __fragment struct {
-    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
-      return unqualid(meta::name_of(member));
+  -> fragment struct {
+    typename(meta::type_of(%{member})) unqualid("get_", meta::name_of(%{member}))() {
+      return unqualid(meta::name_of(%{member}));
     }
   };
 }
@@ -623,15 +649,15 @@ The following code is equivalent to our previous working example, except using
 a metaclass:
 ```
 consteval void gen_member(meta::info member) {
-  -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
-      this->unqualid(meta::name_of(member)) = unqualid(meta::name_of(member));
+  -> fragment struct {
+    void unqualid("set_", meta::name_of(%{member}))(const typename(meta::type_of(%{member}))& unqualid(meta::name_of(%{member}))) {
+      this->unqualid(meta::name_of(%{member})) = unqualid(meta::name_of(%{member}));
     }
   };
 
-  -> __fragment struct {
-    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
-      return unqualid(meta::name_of(member));
+  -> fragment struct {
+    typename(meta::type_of(%{member})) unqualid("get_", meta::name_of(%{member}))() {
+      return unqualid(meta::name_of(%{member}));
     }
   };
 }
@@ -736,15 +762,15 @@ consteval void gen_legacy_member(meta::info member) {
   meta::set_new_name(member, get_legacy_name(member));
   -> member;
 
-  -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
-      this->unqualid(meta::name_of(member)) = unqualid(meta::name_of(member));
+  -> fragment struct {
+    void unqualid("set_", meta::name_of(%{member}))(const typename(meta::type_of(%{member}))& unqualid(meta::name_of(%{member}))) {
+      this->unqualid(meta::name_of(%{member})) = unqualid(meta::name_of(%{member}));
     }
   };
 
-  -> __fragment struct {
-    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
-      return unqualid(meta::name_of(member));
+  -> fragment struct {
+    typename(meta::type_of(%{member})) unqualid("get_", meta::name_of(%{member}))() {
+      return unqualid(meta::name_of(%{member}));
     }
   };
 }
@@ -775,15 +801,15 @@ functions without the suffix, we could modify our original `gen_members`
 function, making a `gen_modern_members_for_legacy_member` function:
 ```
 consteval void gen_modern_members_for_legacy_member(meta::info member) {
-  -> __fragment struct {
-    void unqualid("set_", meta::name_of(member))(const typename(meta::type_of(member))& unqualid(meta::name_of(member))) {
-      this->unqualid(get_legacy_name(member)) = unqualid(meta::name_of(member));
+  -> fragment struct {
+    void unqualid("set_", meta::name_of(%{member}))(const typename(meta::type_of(%{member}))& unqualid(meta::name_of(%{member}))) {
+      this->unqualid(get_legacy_name(%{member})) = unqualid(meta::name_of(%{member}));
     }
   };
 
-  -> __fragment struct {
-    typename(meta::type_of(member)) unqualid("get_", meta::name_of(member))() {
-      return unqualid(get_legacy_name(member));
+  -> fragment struct {
+    typename(meta::type_of(%{member})) unqualid("get_", meta::name_of(%{member}))() {
+      return unqualid(get_legacy_name(%{member}));
     }
   };
 }
@@ -884,11 +910,11 @@ consteval void timings(meta::info source) {
       -> member_copy;
 
       meta::param_range params(member);
-      -> __fragment {
-        void unqualid(meta::name_of(member))(-> params) {
-          begin_timing(__concatenate(meta::name_of(source), meta::name_of(member)));
-          unqualid(meta::name_of(member), "_impl")(unqualid(... params));
-          end_timing(__concatenate(meta::name_of(source), meta::name_of(member)));
+      -> fragment {
+        void unqualid(meta::name_of(%{member}))(-> %{params}) {
+          begin_timing(__concatenate(meta::name_of(%{source}), meta::name_of(%{member})));
+          unqualid(meta::name_of(%{member}), "_impl")(unqualid(... %{params}));
+          end_timing(__concatenate(meta::name_of(%{source}), meta::name_of(%{member})));
         }
       };
       continue;
@@ -931,7 +957,7 @@ it as if it were.
 
 As a simple example, consider:
 ```
-constexpr auto frag = __fragment {
+constexpr auto frag = fragment {
   requires typename Foo;
 
   Foo x;
@@ -964,7 +990,7 @@ As an example, consider the following three cases:
 ```
 constexpr int foo();
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires constexpr int foo();
 };
 ```
@@ -972,7 +998,7 @@ consteval -> __fragment namespace {
 ```
 int foo();
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires constexpr int foo();
 };
 ```
@@ -980,7 +1006,7 @@ consteval -> __fragment namespace {
 ```
 int foo();
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires int& foo();
 };
 ```
@@ -1008,7 +1034,7 @@ Take the following example:
 void f() {}
 void f(int a) {}
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires void f();
 };
 ```
@@ -1021,7 +1047,7 @@ If we want to require both, we must require both explicitly, as follows:
 void f() {}
 void f(int a) {}
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires void f();
   requires void f(int a);
 };
@@ -1033,7 +1059,7 @@ as demonstrated in the following example:
 ```
 int f(int a = 0, int b = 0) {}
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires int f();
 };
 ```
@@ -1044,7 +1070,7 @@ the following:
 ```
 int f(int a = 0, int b = 0) {}
 
-consteval -> __fragment namespace {
+consteval -> fragment namespace {
   requires int f();
 
   int result = f(1);
@@ -1066,7 +1092,7 @@ int foo();
 
 class bar {
   int get_foo() {
-    consteval -> __fragment {
+    consteval -> fragment {
       requires int foo();
       return foo();
     };
@@ -1087,7 +1113,7 @@ Consider the following:
 int foo();
 
 class bar {
-  consteval -> __fragment class {
+  consteval -> fragment class {
     requires int foo();
   };
 };
@@ -1144,7 +1170,7 @@ public:
   int get_value() { return value; }
   void set_value(int v) { this->value = v; }
 
-  consteval -> namespace __fragment namespace {
+  consteval -> namespace fragment namespace {
     requires typename factory_instance;
 
     factory_instance create_factory_instance() {
@@ -1192,7 +1218,7 @@ namespace shape {
   struct square {
     unsigned width, height;
 
-    consteval -> namespace(area) __fragment namespace {
+    consteval -> namespace(area) fragment namespace {
       requires typename square;
 
       unsigned calculate(const square& s) {
