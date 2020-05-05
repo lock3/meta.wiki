@@ -37,15 +37,15 @@ experiment with the compiler, these are the branches you should be looking at.
 
 ### feature/reflect
 
-Upstream Commit: `63828a35da6f790f448b87b3eec61d294df31ccc`
+Upstream Commit: `8fc7a907b93a8e9eef96e872f8f926db3ebfe9b6`
 
-Last Updated: 4/21/2020
+Last Updated: 5/5/2020
 
 ### feature/metaprogramming
 
-Upstream Commit: `63828a35da6f790f448b87b3eec61d294df31ccc`
+Upstream Commit: `8fc7a907b93a8e9eef96e872f8f926db3ebfe9b6`
 
-Last Updated: 4/21/2020
+Last Updated: 5/5/2020
 
 ## Dev Branches
 
