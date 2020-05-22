@@ -1,29 +1,11 @@
 This page exists to give a high level overview of branch state,
 and to provide commits for building legacy branches.
 
-### llvm core
+### llvm project
 
 The revision of llvm to build against.
 
-Source repository: https://github.com/llvm-mirror/llvm
-
-### clang
-
-The revision of clang the compiler logic is based off of.
-
-Source repository: https://github.com/llvm-mirror/clang
-
-### libcxx
-
-The revision of libcxx to build against.
-
-Source repository: https://github.com/llvm-mirror/libcxx
-
-### libcxxabi
-
-The revision of libcxxabi to build against.
-
-Source repository: https://github.com/llvm-mirror/libcxxabi
+Source repository: https://github.com/llvm/llvm-project
 
 ### Last Update
 
