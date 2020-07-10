@@ -5,7 +5,7 @@ reflection. If that is not the case, or you need to brush up, you can find our
 static reflection tutorial [here](Reflection-Introductory-Tutorial).
 
 Additionally, this tutorial assumes the presence of a compiler built from the
-[feature/metaprogramming](https://gitlab.com/lock3/clang/tree/feature/metaprogramming)
+[feature/metaprogramming](https://github.com/lock3/meta/tree/feature/metaprogramming)
 branch.
 
 Note: If you are only looking to experiment a bit with the compiler, and go
@@ -17,8 +17,8 @@ basis, against `feature/metaprogramming`, and can be used with minimal effort.
 
 We provide expanded versions of our two header libraries for working with
 reflection, so that they are better suited for metaprograms:
-- [expiremental/meta](https://gitlab.com/lock3/clang/blob/feature/metaprogramming/tools/libcppx/include/experimental/meta)
-- [experimental/compiler](https://gitlab.com/lock3/clang/blob/feature/metaprogramming/tools/libcppx/include/experimental/compiler)
+- [expiremental/meta](https://github.com/lock3/meta/blob/feature/metaprogramming/clang/tools/libcppx/include/experimental/meta)
+- [experimental/compiler](https://github.com/lock3/meta/blob/feature/metaprogramming/clang/tools/libcppx/include/experimental/compiler)
 
 These libraries provide a number of functions to allow you to work with
 compile time reflections, and to assist you in building metaprograms.

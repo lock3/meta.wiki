@@ -2,9 +2,9 @@
 
 This tutorial assumes experience with C++, and the presence of a compiler built
 from either the
-[feature/reflect](https://gitlab.com/lock3/clang/tree/feature/reflect)
+[feature/reflect](https://github.com/lock3/meta/tree/feature/reflect)
 or
-[feature/metaprogramming](https://gitlab.com/lock3/clang/tree/feature/metaprogramming)
+[feature/metaprogramming](https://github.com/lock3/meta/tree/feature/metaprogramming)
 branch.
 
 Note: If you are only looking to experiment a bit with the compiler, and go
@@ -15,8 +15,8 @@ basis, against `feature/metaprogramming`, and can be used with minimal effort.
 ## Background
 
 We provide two header libraries for working with reflection:
-- [expiremental/meta](https://gitlab.com/lock3/clang/blob/feature/reflect/tools/libcppx/include/experimental/meta)
-- [experimental/compiler](https://gitlab.com/lock3/clang/blob/feature/reflect/tools/libcppx/include/experimental/compiler)
+- [expiremental/meta](https://github.com/lock3/meta/blob/feature/reflect/clang/tools/libcppx/include/experimental/meta)
+- [experimental/compiler](https://github.com/lock3/meta/blob/feature/reflect/clang/tools/libcppx/include/experimental/compiler)
 
 These libraries provide a number of functions to allow you to work with
 compile time reflections.

@@ -36,8 +36,8 @@ Initial build instructions:
      for user space out of memory management which can intervene to maintain system stability.
 2. Clone the project
    - Change directory to where you want the llvm directory placed.
-   - `git clone https://gitlab.com/lock3/clang.git llvm-project`
-   - If interested in a [branch](https://gitlab.com/lock3/clang/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
+   - `git clone https://github.com/lock3/meta.git llvm-project`
+   - If interested in a [branch](https://github.com/lock3/meta/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
       - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
@@ -84,8 +84,8 @@ Initial build instructions:
    - Note also that Python is needed for running the test suite. Get it at: http://www.python.org/download
 2. Clone the project
    - Change directory to where you want the llvm directory placed.
-   - `git clone https://gitlab.com/lock3/clang.git llvm-project`
-   - If interested in a [branch](https://gitlab.com/lock3/clang/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
+   - `git clone https://github.com/lock3/meta.git llvm-project`
+   - If interested in a [branch](https://github.com/lock3/meta/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
       - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
@@ -123,8 +123,8 @@ Initial build instructions:
      Cygwin has worked in the past, but is not well tested. If you don't already have the
      core utilies from some other source, get gnuwin32 at http://getgnuwin32.sourceforge.net/.
 2. Clone the project
-   - `git clone https://gitlab.com/lock3/clang.git llvm-project`
-   - If interested in a [branch](https://gitlab.com/lock3/clang/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
+   - `git clone https://github.com/lock3/meta.git llvm-project`
+   - If interested in a [branch](https://github.com/lock3/meta/-/wikis/Upstream-Tracking#stable-branches) other than `feature/reflect`:
       - `cd llvm-project`
       - `git checkout <branch name>`
       - `cd ..`
