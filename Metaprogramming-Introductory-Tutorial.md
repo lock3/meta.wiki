@@ -909,11 +909,11 @@ consteval void timings(meta::info source) {
     if (meta::is_member_function(member)) {
       meta::info member_copy = member;
       meta::make_private(member_copy);
-      meta::set_name(member_copy, __concatenate(meta::name_of(member), "_impl"));
+      meta::set_new_name(member_copy, __concatenate(meta::name_of(member), "_impl"));
       -> member_copy;
 
       meta::param_range params(member);
-      -> fragment {
+      -> fragment struct {
         void unqualid(meta::name_of(%{member}))(-> %{params}) {
           begin_timing(__concatenate(meta::name_of(%{source}), meta::name_of(%{member})));
           unqualid(meta::name_of(%{member}), "_impl")(unqualid(... %{params}));
